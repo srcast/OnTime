@@ -109,26 +109,25 @@ void main() {
   );
 
   test('Erro no calculo desfaz tudo (rollback)', () async {
-    await service.insertPoint(DateTime(2026, 11, 3, 9));
-
-    // after schedule rule without "work starts at" -> calculation fails
+    // point with an invalid session id (not yyyyMMdd), saved without the service
     await db
-        .into(db.hourValuePolitics)
+        .into(db.pontos)
         .insert(
-          HourValuePoliticsCompanion.insert(
-            ruleDescription: 'invalid',
-            hourValue: Value(15),
-            afterSchedule: Value(DateTime(2026, 1, 1, 22)),
+          PontosCompanion.insert(
+            date: DateTime(2026, 11, 2, 22),
+            sessionId: 'invalid',
+            getIn: true,
           ),
         );
 
+    // 3h later, another day -> joins that session, its recalculation fails
     await expectLater(
-      service.insertPoint(DateTime(2026, 11, 3, 13)),
+      service.insertPoint(DateTime(2026, 11, 3, 1)),
       throwsA(anything),
     );
 
-    // only the first point, session as before
+    // the new point was not saved
     expect((await allPoints()).length, 1);
-    expect((await service.getSessionData('20261103'))!.minutesWorked, 0);
+    expect(await service.getSessionData('20261103'), isNull);
   });
 }
