@@ -63,6 +63,52 @@ sealed class HourValueRule {
 
   static List<HourValueRule> fromRows(Iterable<HourValuePolitic> rows) =>
       rows.map(fromRow).nonNulls.toList();
+
+  // what makes two rules the same -> only one rule per day of the week, per time of day and per hours worked
+  static String? keyOf({
+    required String? description,
+    String? dayOffWeek,
+    DateTime? afterSchedule,
+    int? afterMinutesWorked,
+  }) {
+    return switch (description) {
+      HourValueRules.dayWeekRule when dayOffWeek != null => 'day:$dayOffWeek',
+      HourValueRules.valueAfterXScheduleRule when afterSchedule != null =>
+        'time:${afterSchedule.hour}:${afterSchedule.minute}',
+      HourValueRules.valueAfterXHoursRule when afterMinutesWorked != null =>
+        'hours:$afterMinutesWorked',
+      _ => null,
+    };
+  }
+
+  static String? _keyOfRow(HourValuePolitic row) => keyOf(
+    description: row.ruleDescription,
+    dayOffWeek: row.dayOffWeek,
+    afterSchedule: row.afterSchedule,
+    afterMinutesWorked: row.afterMinutesWorked,
+  );
+
+  // a saved rule has the same key (the rule being edited doesn't count)
+  static bool hasDuplicate(
+    String? key,
+    List<HourValuePolitic> saved, {
+    int? ignoreId,
+  }) =>
+      key != null && saved.any((r) => r.id != ignoreId && _keyOfRow(r) == key);
+
+  // rules repeating an older one (saved before the validation existed) -> not used, the oldest one is
+  static Set<int> unusedDuplicateIds(List<HourValuePolitic> rows) {
+    final seen = <String>{};
+    final unused = <int>{};
+
+    for (final row in [...rows]..sort((a, b) => a.id.compareTo(b.id))) {
+      final key = _keyOfRow(row);
+      if (key == null) continue;
+      if (!seen.add(key)) unused.add(row.id);
+    }
+
+    return unused;
+  }
 }
 
 // whole session at this value when it starts on this day of the week

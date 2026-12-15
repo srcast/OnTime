@@ -58,7 +58,8 @@ class HourValueRules {
   static const afterXSchedule = 'after_x_schedule';
   static const afterXHours = 'after_x_hours';
   static const selectSchedule = 'select_schedule';
-  static const newEditRuleWarning = 'new_edit_rule_warning';
+  static const duplicateRuleMsg = 'duplicate_rule_msg';
+  static const duplicateRuleUnused = 'duplicate_rule_unused';
   static const deleteRuleMsg = 'delete_rule_msg';
   static const updateRuleMsg = 'update_rule_msg';
   static const insertRuleMsg = 'insert_rule_msg';

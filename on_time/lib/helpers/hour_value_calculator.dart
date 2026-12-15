@@ -20,17 +20,27 @@ class HourValueCalculator {
            (r) => r.weekday == sessionDate.weekday,
          ),
        ),
+       // repeated rules (same time / same hours) -> the oldest one is used: ties ordered by id desc, last wins
        _timeRules = [
          for (final r in rules.whereType<AfterTimeOfDayRule>())
-           (start: r.startFor(sessionDate), value: r.hourValue),
-       ]..sort((a, b) => a.start.compareTo(b.start)),
+           (id: r.id, start: r.startFor(sessionDate), value: r.hourValue),
+       ]..sort(
+         (a, b) =>
+             a.start != b.start
+                 ? a.start.compareTo(b.start)
+                 : b.id.compareTo(a.id),
+       ),
        _hoursRules =
-           rules.whereType<AfterHoursWorkedRule>().toList()
-             ..sort((a, b) => a.afterMinutes.compareTo(b.afterMinutes));
+           rules.whereType<AfterHoursWorkedRule>().toList()..sort(
+             (a, b) =>
+                 a.afterMinutes != b.afterMinutes
+                     ? a.afterMinutes.compareTo(b.afterMinutes)
+                     : b.id.compareTo(a.id),
+           );
 
   final double baseValue;
   final DayOfWeekRule? _dayRule;
-  final List<({DateTime start, double value})> _timeRules;
+  final List<({int id, DateTime start, double value})> _timeRules;
   final List<AfterHoursWorkedRule> _hoursRules;
 
   // profit of the closed periods of work (an open check-in is not counted yet)

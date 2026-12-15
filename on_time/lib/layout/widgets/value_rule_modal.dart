@@ -5,13 +5,19 @@ import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/layout/themes.dart';
 import 'package:on_time/layout/widgets/numeric_keyboard.dart';
+import 'package:on_time/models/hour_value_rule.dart';
 import 'package:on_time/utils/colors.dart';
 import 'package:on_time/utils/common_objs.dart';
 import 'package:on_time/utils/labels.dart';
 
 class ValueRuleModal extends StatefulWidget {
   final HourValuePolitic? currentRule;
-  const ValueRuleModal({super.key, this.currentRule});
+  final List<HourValuePolitic> savedRules; // to not allow repeated rules
+  const ValueRuleModal({
+    super.key,
+    this.currentRule,
+    this.savedRules = const [],
+  });
 
   @override
   State<ValueRuleModal> createState() => _ValueRuleModal();
@@ -33,23 +39,20 @@ class _ValueRuleModal extends State<ValueRuleModal> {
       isEdit = true;
       ruleDescription = currentRule?.ruleDescription;
       ruleDay = currentRule?.dayOffWeek;
-      ruleValue = currentRule!.hourValue!;
+      ruleValue = currentRule?.hourValue ?? 0;
 
-      if (ruleDescription == HourValueRules.valueAfterXHoursRule) {
-        ruleHour = TimeOfDay(
-          hour: currentRule!.afterMinutesWorked! ~/ 60,
-          minute: currentRule!.afterMinutesWorked! % 60,
-        );
+      // a saved rule may have missing fields -> they stay empty to be filled
+      final minutes = currentRule?.afterMinutesWorked;
+      final after = currentRule?.afterSchedule;
+      final workStart = currentRule?.workStartAt;
+      if (ruleDescription == HourValueRules.valueAfterXHoursRule &&
+          minutes != null) {
+        ruleHour = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
       } else if (ruleDescription == HourValueRules.valueAfterXScheduleRule) {
-        ruleHour = TimeOfDay(
-          hour: currentRule!.afterSchedule!.hour,
-          minute: currentRule!.afterSchedule!.minute,
-        );
-
-        workStartAtSchedule = TimeOfDay(
-          hour: currentRule!.workStartAt!.hour,
-          minute: currentRule!.workStartAt!.minute,
-        );
+        if (after != null) ruleHour = TimeOfDay.fromDateTime(after);
+        if (workStart != null) {
+          workStartAtSchedule = TimeOfDay.fromDateTime(workStart);
+        }
       }
     }
   }
@@ -99,80 +102,53 @@ class _ValueRuleModal extends State<ValueRuleModal> {
     }
   }
 
-  void _saveCurrentRule() {
-    late HourValuePoliticsCompanion savedRule;
-    bool canProceed = true;
+  // rule from the fields, null while a field the type needs is missing
+  HourValuePoliticsCompanion? _buildRule() {
+    final description = ruleDescription;
+    if (description.isNullOrEmpty || ruleValue <= 0) return null;
 
-    if (!ruleDescription.isNullOrEmpty && ruleValue > 0) {
-      if (ruleDescription == HourValueRules.dayWeekRule) {
-        if (!ruleDay.isNullOrEmpty) {
-          savedRule = HourValuePoliticsCompanion(
-            ruleDescription: drift.Value(ruleDescription!),
-            hourValue: drift.Value(ruleValue),
-            dayOffWeek: drift.Value(ruleDay),
-            afterMinutesWorked: drift.Value(0),
-            afterSchedule: drift.Value(null),
-          );
-        } else {
-          canProceed = false;
-        }
-      } else if (ruleDescription == HourValueRules.valueAfterXHoursRule) {
-        if (ruleHour != null) {
-          savedRule = HourValuePoliticsCompanion(
-            ruleDescription: drift.Value(ruleDescription!),
-            hourValue: drift.Value(ruleValue),
-            dayOffWeek: drift.Value(null),
-            afterMinutesWorked: drift.Value(
-              (ruleHour!.hour * 60) + ruleHour!.minute,
-            ),
-            afterSchedule: drift.Value(null),
-          );
-        } else {
-          canProceed = false;
-        }
-      } else if (ruleDescription == HourValueRules.valueAfterXScheduleRule) {
-        if (ruleHour != null && workStartAtSchedule != null) {
-          savedRule = HourValuePoliticsCompanion(
-            ruleDescription: drift.Value(ruleDescription!),
-            hourValue: drift.Value(ruleValue),
-            dayOffWeek: drift.Value(null),
-            afterMinutesWorked: drift.Value(0),
-            afterSchedule: drift.Value(
-              DateTime(0, 1, 1, ruleHour!.hour, ruleHour!.minute),
-            ),
-            workStartAt: drift.Value(
-              DateTime(
-                0,
-                1,
-                1,
-                workStartAtSchedule!.hour,
-                workStartAtSchedule!.minute,
-              ),
-            ),
-          );
-        } else {
-          canProceed = false;
-        }
-      }
-    } else {
-      canProceed = false;
+    DateTime? asDate(TimeOfDay? time) =>
+        time == null ? null : DateTime(0, 1, 1, time.hour, time.minute);
+
+    final isDay = description == HourValueRules.dayWeekRule;
+    final isHours = description == HourValueRules.valueAfterXHoursRule;
+    final isTime = description == HourValueRules.valueAfterXScheduleRule;
+
+    if (isDay && ruleDay.isNullOrEmpty) return null;
+    if (isHours && (ruleHour == null || _minutes(ruleHour!) == 0)) return null;
+    if (isTime && (ruleHour == null || workStartAtSchedule == null)) {
+      return null;
     }
 
-    if (!canProceed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            HourValueRules.newEditRuleWarning.tr(),
-            style: TextStyle(color: AppColors.white),
-          ),
-          backgroundColor: AppColors.snackBarLight,
-          behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 3),
-        ),
-      );
-    } else {
-      Navigator.pop(context, savedRule);
-    }
+    return HourValuePoliticsCompanion(
+      // editing -> same row
+      id: isEdit ? drift.Value(currentRule!.id) : const drift.Value.absent(),
+      ruleDescription: drift.Value(description!),
+      hourValue: drift.Value(ruleValue),
+      // only the fields of the type, the others cleared (type may have changed while editing)
+      dayOffWeek: drift.Value(isDay ? ruleDay : null),
+      afterMinutesWorked: drift.Value(isHours ? _minutes(ruleHour!) : 0),
+      afterSchedule: drift.Value(isTime ? asDate(ruleHour) : null),
+      workStartAt: drift.Value(isTime ? asDate(workStartAtSchedule) : null),
+    );
+  }
+
+  int _minutes(TimeOfDay time) => time.hour * 60 + time.minute;
+
+  // same day / time / hours as another saved rule -> only one is allowed
+  bool _isDuplicate(HourValuePoliticsCompanion rule) {
+    final key = HourValueRule.keyOf(
+      description: rule.ruleDescription.value,
+      dayOffWeek: rule.dayOffWeek.value,
+      afterSchedule: rule.afterSchedule.value,
+      afterMinutesWorked: rule.afterMinutesWorked.value,
+    );
+
+    return HourValueRule.hasDuplicate(
+      key,
+      widget.savedRules,
+      ignoreId: currentRule?.id,
+    );
   }
 
   @override
@@ -186,6 +162,10 @@ class _ValueRuleModal extends State<ValueRuleModal> {
       ),
       child: StatefulBuilder(
         builder: (context, setModalState) {
+          final rule = _buildRule();
+          final isDuplicate = rule != null && _isDuplicate(rule);
+          final canSave = rule != null && !isDuplicate;
+
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -324,6 +304,13 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                     ),
                   ),
                 ),
+                if (isDuplicate) ...[
+                  SizedBox(height: 12),
+                  Text(
+                    HourValueRules.duplicateRuleMsg.tr(),
+                    style: TextStyle(color: AppColors.deleteButton),
+                  ),
+                ],
                 SizedBox(height: 24),
 
                 Row(
@@ -338,9 +325,12 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                     ),
                     SizedBox(width: 8),
                     ElevatedButton(
-                      onPressed: () => _saveCurrentRule(),
+                      // disabled while incomplete or repeated
+                      onPressed:
+                          canSave ? () => Navigator.pop(context, rule) : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.softGreen,
+                        disabledBackgroundColor: AppColors.greenDisabled,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

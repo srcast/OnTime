@@ -6,6 +6,7 @@ import 'package:on_time/layout/themes.dart';
 import 'package:on_time/layout/widgets/dialog.dart';
 import 'package:on_time/layout/widgets/numeric_keyboard.dart';
 import 'package:on_time/layout/widgets/value_rule_modal.dart';
+import 'package:on_time/models/hour_value_rule.dart';
 import 'package:on_time/tutorial/configurations_tutorials.dart';
 import 'package:on_time/tutorial/tutorial_flow.dart';
 import 'package:on_time/utils/colors.dart';
@@ -40,7 +41,8 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => ValueRuleModal(currentRule: currentRule),
+      builder:
+          (_) => ValueRuleModal(currentRule: currentRule, savedRules: vm.rules),
     );
     if (rule != null) {
       await vm.saveRule(rule, isUpdate: currentRule != null);
@@ -78,6 +80,26 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
     });
   }
 
+  // description of a saved rule, '?' where a field is missing
+  String _ruleDetails(HourValuePolitic rule) {
+    String hm(int minutes) =>
+        '${minutes ~/ 60}h ${(minutes % 60).toString().padLeft(2, '0')}min';
+
+    final value =
+        '${HourValueRules.value.tr()}: ${GenericHelper.getCurrencyFormat(rule.hourValue ?? 0)}';
+    final after = rule.afterSchedule;
+    final minutes = rule.afterMinutesWorked;
+
+    return switch (rule.ruleDescription) {
+      HourValueRules.dayWeekRule =>
+        '${HourValueRules.day.tr()}: ${rule.dayOffWeek?.tr() ?? '?'}\n$value',
+      HourValueRules.valueAfterXScheduleRule =>
+        '${HourValueRules.afterSchedule.tr()}: ${after == null ? '?' : hm(after.hour * 60 + after.minute)} \n$value',
+      _ =>
+        '${HourValueRules.afterHours.tr()}: ${minutes == null ? '?' : hm(minutes)} \n$value',
+    };
+  }
+
   // leaving with unsaved value -> asks before discarding it
   Future<void> _confirmLeave(DefineHourValueConfigPageVM vm) async {
     final confirmed = await DialogPopup.show(
@@ -94,6 +116,8 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<DefineHourValueConfigPageVM>();
+    // repeated rules saved before the validation existed -> marked, only the oldest is used
+    final unusedRuleIds = HourValueRule.unusedDuplicateIds(vm.rules);
     _startTutorialOnce(context.watch<TutorialFlow>());
 
     // all the ways of leaving go through here:
@@ -224,16 +248,17 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 SizedBox(height: 4),
-                                Text(
-                                  regra.ruleDescription ==
-                                          HourValueRules.dayWeekRule
-                                      ? '${HourValueRules.day.tr()}: ${regra.dayOffWeek!.tr()}\n${HourValueRules.value.tr()}: ${GenericHelper.getCurrencyFormat(regra.hourValue ?? 0)}'
-                                      : (regra.ruleDescription ==
-                                              HourValueRules
-                                                  .valueAfterXScheduleRule
-                                          ? '${HourValueRules.afterSchedule.tr()}: ${regra.afterSchedule!.hour}h ${regra.afterSchedule!.minute < 10 ? '0' : ''}${regra.afterSchedule!.minute}min \n${HourValueRules.value.tr()}: ${GenericHelper.getCurrencyFormat(regra.hourValue ?? 0)}'
-                                          : '${HourValueRules.afterHours.tr()}: ${regra.afterMinutesWorked! ~/ 60}h ${regra.afterMinutesWorked! % 60 < 10 ? '0' : ''}${regra.afterMinutesWorked! % 60}min \n${HourValueRules.value.tr()}: ${GenericHelper.getCurrencyFormat(regra.hourValue ?? 0)}'),
-                                ),
+                                Text(_ruleDetails(regra)),
+                                if (unusedRuleIds.contains(regra.id)) ...[
+                                  SizedBox(height: 4),
+                                  Text(
+                                    HourValueRules.duplicateRuleUnused.tr(),
+                                    style: TextStyle(
+                                      color: AppColors.deleteButton,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
