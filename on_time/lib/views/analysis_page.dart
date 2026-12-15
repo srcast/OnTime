@@ -7,7 +7,6 @@ import 'package:on_time/layout/themes.dart';
 import 'package:on_time/layout/widgets/analysis_summary.dart';
 import 'package:on_time/utils/colors.dart';
 import 'package:on_time/utils/enums.dart';
-import 'package:on_time/utils/labels.dart';
 import 'package:on_time/viewmodel/analysis_page_vm.dart';
 import 'package:on_time/viewmodel/home_page_vm.dart';
 import 'package:provider/provider.dart';
@@ -18,13 +17,13 @@ class AnalysisPage extends StatelessWidget {
 
   String _title(BuildContext context, AnalysisPageVM vm) {
     switch (vm.viewMode) {
-      case AnalysisViewMode.week:
+      case AnalysisPeriod.week:
         final format = DateFormat(
           'dd/MM/yyyy',
           GenericHelper.getDeviceLocale(),
         );
         return '${format.format(vm.startDate)} - ${format.format(vm.endDate)}';
-      case AnalysisViewMode.month:
+      case AnalysisPeriod.month:
         return DateFormat.yMMMM(
           Localizations.localeOf(context).toString(),
         ).format(vm.focusedDate);
@@ -56,7 +55,7 @@ class AnalysisPage extends StatelessWidget {
     final date = vm.chartValues[index].date;
     final locale = Localizations.localeOf(context).toString();
 
-    return vm.viewMode == AnalysisViewMode.year
+    return vm.viewMode == AnalysisPeriod.year
         ? DateFormat.MMM(locale).format(date) // Jan, Feb, Mar...
         : DateFormat.EEEEE(locale).format(date); // M, T, W...
   }
@@ -95,22 +94,22 @@ class AnalysisPage extends StatelessWidget {
                       // week
                       Expanded(
                         child: GestureDetector(
-                          onTap: () => vm.updateViewMode(AnalysisViewMode.week),
+                          onTap: () => vm.updateViewMode(AnalysisPeriod.week),
                           child: Container(
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color:
-                                  vm.viewMode == AnalysisViewMode.week
+                                  vm.viewMode == AnalysisPeriod.week
                                       ? AppColors.softGreen
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Text(
-                              AnalysisViewMode.week.tr(),
+                              AnalysisPeriod.week.label.tr(),
                               style: TextStyle(
                                 color:
-                                    vm.viewMode == AnalysisViewMode.week
+                                    vm.viewMode == AnalysisPeriod.week
                                         ? AppColors.white
                                         : AppColors.softGreen,
                                 fontWeight: FontWeight.w500,
@@ -123,23 +122,22 @@ class AnalysisPage extends StatelessWidget {
                       // Month
                       Expanded(
                         child: GestureDetector(
-                          onTap:
-                              () => vm.updateViewMode(AnalysisViewMode.month),
+                          onTap: () => vm.updateViewMode(AnalysisPeriod.month),
                           child: Container(
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color:
-                                  vm.viewMode == AnalysisViewMode.month
+                                  vm.viewMode == AnalysisPeriod.month
                                       ? AppColors.softGreen
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Text(
-                              AnalysisViewMode.month.tr(),
+                              AnalysisPeriod.month.label.tr(),
                               style: TextStyle(
                                 color:
-                                    vm.viewMode == AnalysisViewMode.month
+                                    vm.viewMode == AnalysisPeriod.month
                                         ? AppColors.white
                                         : AppColors.softGreen,
                                 fontWeight: FontWeight.w500,
@@ -152,22 +150,22 @@ class AnalysisPage extends StatelessWidget {
                       // Year
                       Expanded(
                         child: GestureDetector(
-                          onTap: () => vm.updateViewMode(AnalysisViewMode.year),
+                          onTap: () => vm.updateViewMode(AnalysisPeriod.year),
                           child: Container(
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
                               color:
-                                  vm.viewMode == AnalysisViewMode.year
+                                  vm.viewMode == AnalysisPeriod.year
                                       ? AppColors.softGreen
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Text(
-                              AnalysisViewMode.year.tr(),
+                              AnalysisPeriod.year.label.tr(),
                               style: TextStyle(
                                 color:
-                                    vm.viewMode == AnalysisViewMode.year
+                                    vm.viewMode == AnalysisPeriod.year
                                         ? AppColors.white
                                         : AppColors.softGreen,
                                 fontWeight: FontWeight.w500,
@@ -222,7 +220,7 @@ class AnalysisPage extends StatelessWidget {
 
                 const SizedBox(height: 10),
 
-                vm.viewMode == AnalysisViewMode.month
+                vm.viewMode == AnalysisPeriod.month
                     ? Expanded(
                       flex: 1,
                       child: FittedBox(

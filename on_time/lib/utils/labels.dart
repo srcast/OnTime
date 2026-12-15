@@ -81,7 +81,7 @@ class DaysOfWeek {
   static const sunday = 'sunday';
 }
 
-class AnalysisViewMode {
+class AnalysisPeriodLabels {
   static const week = 'analysis_week';
   static const month = 'analysis_month';
   static const year = 'analysis_year';

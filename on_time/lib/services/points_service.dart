@@ -4,7 +4,6 @@ import 'package:on_time/helpers/dates_helper.dart';
 import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/helpers/points_helper.dart';
 import 'package:on_time/utils/enums.dart';
-import 'package:on_time/utils/labels.dart';
 
 class PointsService {
   final AppDatabase db;
@@ -190,12 +189,12 @@ class PointsService {
   }
 
   Future<Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>>> getProfitsAsMap(
-    String mode,
+    AnalysisPeriod mode,
     DateTime start,
     DateTime end,
   ) async {
     switch (mode) {
-      case AnalysisViewMode.year:
+      case AnalysisPeriod.year:
         final result =
             await db
                 .customSelect(
@@ -232,7 +231,7 @@ class PointsService {
 
         return groupedByMonth;
 
-      case AnalysisViewMode.week:
+      case AnalysisPeriod.week:
         final result =
             await db
                 .customSelect(
@@ -260,8 +259,7 @@ class PointsService {
             },
         };
 
-      case AnalysisViewMode.month:
-      default:
+      case AnalysisPeriod.month:
         final result =
             await db
                 .customSelect(

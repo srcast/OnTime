@@ -14,7 +14,7 @@ class AnalysisPageVM extends ChangeNotifier {
   int _totalMinutes = 0;
   double _totalProfit = 0;
   Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>> _entries = {};
-  String _viewMode = '';
+  AnalysisPeriod? _viewMode; // null until the first load
   bool _isLoading = false;
   late DateTime _startDate;
   late DateTime _endDate;
@@ -25,14 +25,14 @@ class AnalysisPageVM extends ChangeNotifier {
 
   AnalysisPageVM(this._pointsService) {
     _focusedDate = DateTime.now();
-    updateViewMode(AnalysisViewMode.month); // already loads the data
+    updateViewMode(AnalysisPeriod.month); // already loads the data
   }
 
   // Public Properties
   DateTime get focusedDate => _focusedDate;
   int get totalMinutes => _totalMinutes;
   double get totalProfit => _totalProfit;
-  String get viewMode => _viewMode;
+  AnalysisPeriod get viewMode => _viewMode ?? AnalysisPeriod.month;
   bool get isLoading => _isLoading;
   Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>> get entries => _entries;
   DateTime get startDate => _startDate;
@@ -50,13 +50,13 @@ class AnalysisPageVM extends ChangeNotifier {
     if (weekday == _firstDayOfWeek) return;
 
     _firstDayOfWeek = weekday;
-    if (_viewMode == AnalysisViewMode.week) {
+    if (viewMode == AnalysisPeriod.week) {
       _updateStartEndDate();
       getData();
     }
   }
 
-  void updateViewMode(String mode) {
+  void updateViewMode(AnalysisPeriod mode) {
     if (mode != _viewMode) {
       _focusedDate = DatesHelper.getSessionFromDate(
         DateTime.now(),
@@ -68,12 +68,12 @@ class AnalysisPageVM extends ChangeNotifier {
   }
 
   void advanceDate() {
-    switch (_viewMode) {
-      case AnalysisViewMode.week:
+    switch (viewMode) {
+      case AnalysisPeriod.week:
         _focusedDate = DatesHelper.addDays(_focusedDate, 7);
         break;
 
-      case AnalysisViewMode.month:
+      case AnalysisPeriod.month:
         if (_focusedDate.month == 12) {
           _focusedDate = DateTime(_focusedDate.year + 1, 1, 1);
         } else {
@@ -81,7 +81,7 @@ class AnalysisPageVM extends ChangeNotifier {
         }
         break;
 
-      case AnalysisViewMode.year:
+      case AnalysisPeriod.year:
         _focusedDate = DateTime(
           _focusedDate.year + 1,
           1,
@@ -95,12 +95,12 @@ class AnalysisPageVM extends ChangeNotifier {
   }
 
   void goBackDate() {
-    switch (_viewMode) {
-      case AnalysisViewMode.week:
+    switch (viewMode) {
+      case AnalysisPeriod.week:
         _focusedDate = DatesHelper.addDays(_focusedDate, -7);
         break;
 
-      case AnalysisViewMode.month:
+      case AnalysisPeriod.month:
         if (_focusedDate.month == 1) {
           _focusedDate = DateTime(_focusedDate.year - 1, 12, 1);
         } else {
@@ -108,7 +108,7 @@ class AnalysisPageVM extends ChangeNotifier {
         }
         break;
 
-      case AnalysisViewMode.year:
+      case AnalysisPeriod.year:
         _focusedDate = DateTime(
           _focusedDate.year - 1,
           1,
@@ -122,15 +122,15 @@ class AnalysisPageVM extends ChangeNotifier {
   }
 
   void _updateStartEndDate() {
-    switch (_viewMode) {
-      case AnalysisViewMode.week:
+    switch (viewMode) {
+      case AnalysisPeriod.week:
         // days since the first day of the week
         final daysFromStart = (_focusedDate.weekday - _firstDayOfWeek + 7) % 7;
         _startDate = DatesHelper.addDays(_focusedDate, -daysFromStart);
         _endDate = DatesHelper.addDays(_startDate, 6);
         break;
 
-      case AnalysisViewMode.month:
+      case AnalysisPeriod.month:
         _startDate = DateTime(_focusedDate.year, _focusedDate.month, 1);
         _endDate = DateTime(
           _focusedDate.year,
@@ -139,7 +139,7 @@ class AnalysisPageVM extends ChangeNotifier {
         ); // last day of the month -> 0 forces the day before, so the last day of previous month of month + 1 (month)
         break;
 
-      case AnalysisViewMode.year:
+      case AnalysisPeriod.year:
         _startDate = DateTime(_focusedDate.year, 1, 1);
         _endDate = DateTime(_focusedDate.year, 12, 31);
         break;
@@ -151,7 +151,7 @@ class AnalysisPageVM extends ChangeNotifier {
 
     try {
       _entries = await _pointsService.getProfitsAsMap(
-        _viewMode,
+        viewMode,
         _startDate,
         _endDate,
       );
@@ -165,7 +165,7 @@ class AnalysisPageVM extends ChangeNotifier {
       _entries = {}; // don't keep showing the previous period
     }
 
-    if (_viewMode != AnalysisViewMode.month) {
+    if (viewMode != AnalysisPeriod.month) {
       _prepareGraphEmptyValues();
       _setChartValues();
     } else {
@@ -221,13 +221,15 @@ class AnalysisPageVM extends ChangeNotifier {
         });
       }
 
-      switch (_viewMode) {
-        case AnalysisViewMode.week:
+      switch (viewMode) {
+        case AnalysisPeriod.week:
           auxInitDate = DatesHelper.addDays(auxInitDate, 1);
           break;
-        case AnalysisViewMode.year:
+        case AnalysisPeriod.year:
           auxInitDate = DateTime(auxInitDate.year, auxInitDate.month + 1, 1);
           break;
+        case AnalysisPeriod.month:
+          return; // month -> calendar, no chart
       }
     }
 

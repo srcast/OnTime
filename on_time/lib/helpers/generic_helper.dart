@@ -21,25 +21,13 @@ class GenericHelper {
     int.parse(sessionId.substring(6, 8)),
   );
 
-  static String getAppThemeAsString(AppThemeMode theme) =>
-      theme.toString().split('.').last;
+  // enums are saved with enum.name -> unknown or missing value falls back to the default
 
-  static AppThemeMode getAppThemeFromString(String? value) {
-    return AppThemeMode.values.firstWhere(
-      (theme) => getAppThemeAsString(theme) == value,
-      orElse: () => AppThemeMode.system,
-    );
-  }
+  static AppThemeMode getAppThemeFromString(String? value) =>
+      AppThemeMode.values.asNameMap()[value] ?? AppThemeMode.system;
 
-  static String getLanguageOptAsString(LanguageOptions lang) =>
-      lang.toString().split('.').last;
-
-  static LanguageOptions getLanguageOptionFromString(String? value) {
-    return LanguageOptions.values.firstWhere(
-      (lang) => getLanguageOptAsString(lang) == value,
-      orElse: () => LanguageOptions.english,
-    );
-  }
+  static LanguageOptions getLanguageOptionFromString(String? value) =>
+      LanguageOptions.values.asNameMap()[value] ?? LanguageOptions.english;
 
   static Locale getLocaleFromDBLang(LanguageOptions lang) {
     return switch (lang) {

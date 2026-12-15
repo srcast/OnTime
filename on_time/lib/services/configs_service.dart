@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/app_feedback.dart';
-import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/utils/enums.dart';
 
 class ConfigsService {
@@ -19,12 +18,8 @@ class ConfigsService {
             ConfigurationsCompanion.insert(
               id: Value(1),
               hourValueBase: Value(0),
-              themeMode: Value(
-                GenericHelper.getAppThemeAsString(AppThemeMode.light),
-              ),
-              language: Value(
-                GenericHelper.getLanguageOptAsString(LanguageOptions.english),
-              ),
+              themeMode: Value(AppThemeMode.light.name),
+              language: Value(LanguageOptions.english.name),
             ),
           );
     }
@@ -72,7 +67,7 @@ class ConfigsService {
   }
 
   Future<void> setTheme(AppThemeMode themeMode) async {
-    var theme = GenericHelper.getAppThemeAsString(themeMode);
+    var theme = themeMode.name;
     final config = await db.select(db.configurations).getSingleOrNull();
     if (config != null) {
       await (db.update(db.configurations)..where(
@@ -82,7 +77,7 @@ class ConfigsService {
   }
 
   Future<void> setLanguage(LanguageOptions lang) async {
-    var language = GenericHelper.getLanguageOptAsString(lang);
+    var language = lang.name;
     final config = await db.select(db.configurations).getSingleOrNull();
     if (config != null) {
       await (db.update(db.configurations)..where(

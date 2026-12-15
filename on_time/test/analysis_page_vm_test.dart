@@ -4,7 +4,7 @@ import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/dates_helper.dart';
 import 'package:on_time/services/configs_service.dart';
 import 'package:on_time/services/points_service.dart';
-import 'package:on_time/utils/labels.dart';
+import 'package:on_time/utils/enums.dart';
 import 'package:on_time/viewmodel/analysis_page_vm.dart';
 
 void main() {
@@ -35,7 +35,7 @@ void main() {
   }
 
   test('Semana: 7 barras com as horas de cada dia', () async {
-    vm.updateViewMode(AnalysisViewMode.week);
+    vm.updateViewMode(AnalysisPeriod.week);
     final monday = vm.startDate;
     await work(monday, 9, 16); // 7h
     await work(DatesHelper.addDays(monday, 2), 9, 11); // 2h
@@ -55,7 +55,7 @@ void main() {
     await work(DateTime(year, 1, 11), 9, 11); // 2h
     await work(DateTime(year, 3, 5), 9, 10); // 1h
 
-    vm.updateViewMode(AnalysisViewMode.year);
+    vm.updateViewMode(AnalysisPeriod.year);
     await vm.getData();
 
     expect(vm.chartValues.length, 12);
@@ -66,7 +66,7 @@ void main() {
 
   group('Escala do grafico (5 passos de horas inteiras)', () {
     test('Maximo de 7h -> passos de 2h ate 10h', () async {
-      vm.updateViewMode(AnalysisViewMode.week);
+      vm.updateViewMode(AnalysisPeriod.week);
       await work(vm.startDate, 9, 16);
       await vm.getData();
 
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('Maximo de 10h -> passos de 2h ate 10h', () async {
-      vm.updateViewMode(AnalysisViewMode.week);
+      vm.updateViewMode(AnalysisPeriod.week);
       await work(vm.startDate, 8, 18);
       await vm.getData();
 
@@ -84,7 +84,7 @@ void main() {
     });
 
     test('Sem dados -> passos de 1h ate 5h', () async {
-      vm.updateViewMode(AnalysisViewMode.week);
+      vm.updateViewMode(AnalysisPeriod.week);
       await vm.getData();
 
       expect(vm.stepY, 1);

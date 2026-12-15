@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/dates_helper.dart';
 import 'package:on_time/services/points_service.dart';
-import 'package:on_time/utils/labels.dart';
+import 'package:on_time/utils/enums.dart';
 import 'package:on_time/viewmodel/analysis_page_vm.dart';
 
 // DST cases only fail with Duration(days) in a timezone with DST (ex: Portugal)
@@ -58,7 +58,7 @@ void main() {
         });
 
         vm.setFirstDayOfWeek(index);
-        vm.updateViewMode(AnalysisViewMode.week);
+        vm.updateViewMode(AnalysisPeriod.week);
 
         // > 1 year -> goes through both DST changes
         for (int i = 0; i < 60; i++) {
@@ -87,7 +87,7 @@ void main() {
     });
 
     vm.setFirstDayOfWeek(0);
-    vm.updateViewMode(AnalysisViewMode.week);
+    vm.updateViewMode(AnalysisPeriod.week);
     await vm.getData();
     expect((vm.entries.keys.toList()..sort()).first.weekday, DateTime.sunday);
 
