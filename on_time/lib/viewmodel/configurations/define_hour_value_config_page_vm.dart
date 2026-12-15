@@ -6,7 +6,7 @@ import 'package:on_time/utils/labels.dart';
 
 class DefineHourValueConfigPageVM extends ChangeNotifier {
   final ConfigsService _configsService;
-  List<HourValuePolitic> _rules = [];
+  List<HourValueRuleRow> _rules = [];
   double? _baseHourValue = 0;
   double? _originalBaseHourValue = 0;
 
@@ -22,7 +22,7 @@ class DefineHourValueConfigPageVM extends ChangeNotifier {
 
   String get baseHourValueToSet => _baseHourValue.toString();
 
-  List<HourValuePolitic> get rules => _rules;
+  List<HourValueRuleRow> get rules => _rules;
 
   bool get valueHasChanged => _baseHourValue != _originalBaseHourValue;
 
@@ -46,7 +46,7 @@ class DefineHourValueConfigPageVM extends ChangeNotifier {
 
   Future<void> _getHourValuePoliticRules() async {
     try {
-      _rules = await _configsService.getHourValuePolitics();
+      _rules = await _configsService.getHourValueRules();
     } catch (e, s) {
       AppFeedback.showError(
         'DefineHourValueConfigPageVM._getHourValuePoliticRules',
@@ -88,7 +88,7 @@ class DefineHourValueConfigPageVM extends ChangeNotifier {
   }
 
   Future<void> saveRule(
-    HourValuePoliticsCompanion rule, {
+    HourValueRulesCompanion rule, {
     required bool isUpdate,
   }) async {
     String message = '';
@@ -96,10 +96,10 @@ class DefineHourValueConfigPageVM extends ChangeNotifier {
     try {
       if (isUpdate) {
         var res = await _configsService.updateRule(rule);
-        if (res > 0) message = HourValueRules.updateRuleMsg;
+        if (res > 0) message = HourValueRuleLabels.updateRuleMsg;
       } else {
         await _configsService.insertRule(rule);
-        message = HourValueRules.insertRuleMsg;
+        message = HourValueRuleLabels.insertRuleMsg;
       }
     } catch (e, s) {
       AppFeedback.showError('DefineHourValueConfigPageVM.saveRule', e, s);
@@ -110,7 +110,7 @@ class DefineHourValueConfigPageVM extends ChangeNotifier {
     if (message.isNotEmpty) AppFeedback.showSuccess(message);
   }
 
-  Future<void> deleteRule(HourValuePolitic rule) async {
+  Future<void> deleteRule(HourValueRuleRow rule) async {
     try {
       await _configsService.deleteRule(rule);
       _rules.remove(rule);

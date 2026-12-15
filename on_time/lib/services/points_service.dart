@@ -11,8 +11,8 @@ class PointsService {
 
   PointsService(this.db);
 
-  Future<List<Ponto>> getPointsSession(String sessionId) async {
-    return await (db.select(db.pontos)
+  Future<List<Point>> getPointsSession(String sessionId) async {
+    return await (db.select(db.points)
           ..where((p) => p.sessionId.equals(sessionId))
           ..orderBy([
             (p) => OrderingTerm(expression: p.date, mode: OrderingMode.asc),
@@ -20,8 +20,8 @@ class PointsService {
         .get();
   }
 
-  Future<List<Ponto>> getDayPointsForUI(DateTime sessionDate) async {
-    return await (db.select(db.pontos)
+  Future<List<Point>> getDayPointsForUI(DateTime sessionDate) async {
+    return await (db.select(db.points)
           ..where(
             (p) =>
                 p.date.isBiggerOrEqualValue(sessionDate) &
@@ -47,9 +47,9 @@ class PointsService {
       final sessionId = await _sessionIdFor(pointDate);
 
       await db
-          .into(db.pontos)
+          .into(db.points)
           .insert(
-            PontosCompanion.insert(
+            PointsCompanion.insert(
               date: pointDate,
               sessionId: sessionId,
               getIn: true, // set by _recalculateSession
@@ -60,16 +60,16 @@ class PointsService {
     });
   }
 
-  Future<void> deletePoint(Ponto pointToDelete) {
+  Future<void> deletePoint(Point pointToDelete) {
     return db.transaction(() async {
-      await (db.delete(db.pontos)
+      await (db.delete(db.points)
         ..where((p) => p.id.equals(pointToDelete.id))).go();
 
       await _recalculateSession(pointToDelete.sessionId);
     });
   }
 
-  Future<void> updatePoint(Ponto pointToUpdate, DateTime newDate) {
+  Future<void> updatePoint(Point pointToUpdate, DateTime newDate) {
     return db.transaction(() async {
       final pointDate = _withoutSeconds(newDate);
       // date may have changed to another day -> session is decided again, like a new point
@@ -78,9 +78,9 @@ class PointsService {
         ignorePointId: pointToUpdate.id,
       );
 
-      await (db.update(db.pontos)
+      await (db.update(db.points)
         ..where((p) => p.id.equals(pointToUpdate.id))).write(
-        PontosCompanion(date: Value(pointDate), sessionId: Value(sessionId)),
+        PointsCompanion(date: Value(pointDate), sessionId: Value(sessionId)),
       );
 
       await _recalculateSession(sessionId);
@@ -99,7 +99,7 @@ class PointsService {
     final sessionId = GenericHelper.getSessionId(date);
 
     final query =
-        db.select(db.pontos)
+        db.select(db.points)
           ..where((p) => p.date.isSmallerThanValue(date))
           ..orderBy([(p) => OrderingTerm.desc(p.date)])
           ..limit(1);
@@ -121,22 +121,22 @@ class PointsService {
     final points = await getPointsSession(sessionId);
 
     if (points.isEmpty) {
-      await (db.delete(db.session)
+      await (db.delete(db.sessions)
         ..where((s) => s.sessionId.equals(sessionId))).go();
       return;
     }
 
     // in / out by chronological order
     for (int i = 0; i < points.length; i++) {
-      await (db.update(db.pontos)..where(
+      await (db.update(db.points)..where(
         (p) => p.id.equals(points[i].id),
-      )).write(PontosCompanion(getIn: Value(i.isEven)));
+      )).write(PointsCompanion(getIn: Value(i.isEven)));
     }
 
     final configs = await db.select(db.configurations).get();
     final hourValueBase = configs.firstOrNull?.hourValueBase ?? 0;
     final rules =
-        await (db.select(db.hourValuePolitics)
+        await (db.select(db.hourValueRules)
           ..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
     final day = GenericHelper.getDateFromSessionId(sessionId);
 
@@ -158,9 +158,9 @@ class PointsService {
     final existing = await getSessionData(sessionId);
     if (existing == null) {
       await db
-          .into(db.session)
+          .into(db.sessions)
           .insert(
-            SessionCompanion.insert(
+            SessionsCompanion.insert(
               sessionId: sessionId,
               day: day,
               minutesWorked: minutesWorked,
@@ -170,9 +170,9 @@ class PointsService {
             ),
           );
     } else {
-      await (db.update(db.session)
+      await (db.update(db.sessions)
         ..where((s) => s.sessionId.equals(sessionId))).write(
-        SessionCompanion(
+        SessionsCompanion(
           day: Value(day),
           minutesWorked: Value(minutesWorked),
           hourValue: Value(hourValue),
@@ -182,8 +182,8 @@ class PointsService {
     }
   }
 
-  Future<SessionData?> getSessionData(String sessionId) async {
-    return await (db.select(db.session)
+  Future<Session?> getSessionData(String sessionId) async {
+    return await (db.select(db.sessions)
           ..where((s) => s.sessionId.equals(sessionId))
           ..limit(1))
         .getSingleOrNull();
@@ -201,7 +201,7 @@ class PointsService {
                 .customSelect(
                   '''
   SELECT day, profit, minutes_worked
-  FROM session
+  FROM sessions
   WHERE session_id LIKE ?
   ORDER BY day
   ''',
@@ -238,7 +238,7 @@ class PointsService {
                 .customSelect(
                   '''
         SELECT day, profit, minutes_worked
-        FROM session
+        FROM sessions
         WHERE day BETWEEN ? AND ?
         ''',
                   variables: [
@@ -267,7 +267,7 @@ class PointsService {
                 .customSelect(
                   '''
         SELECT day, profit, minutes_worked
-        FROM session
+        FROM sessions
         WHERE day BETWEEN ? AND ?
         ORDER BY day
         ''',

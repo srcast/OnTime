@@ -31,11 +31,11 @@ void main() {
   HourValueCalculator calculator(DateTime day, List<HourValueRule> rules) =>
       HourValueCalculator(sessionDate: day, rules: rules, baseValue: 10);
 
-  List<Ponto> points(DateTime day, List<(int, int)> hourMinutes) {
+  List<Point> points(DateTime day, List<(int, int)> hourMinutes) {
     var id = 0;
     return [
       for (final (h, m) in hourMinutes)
-        Ponto(
+        Point(
           id: ++id,
           // hours >= 24 -> next day
           date: DateTime(day.year, day.month, day.day, h, m),
@@ -150,7 +150,7 @@ void main() {
   });
 
   test('Registos invalidos sao ignorados em vez de rebentar', () {
-    HourValuePolitic row(
+    HourValueRuleRow row(
       int id,
       String description, {
       String? day,
@@ -158,11 +158,11 @@ void main() {
       DateTime? workStart,
       int? minutes,
       double? value = 15,
-    }) => HourValuePolitic(
+    }) => HourValueRuleRow(
       id: id,
       ruleDescription: description,
       hourValue: value,
-      dayOffWeek: day,
+      dayOfWeek: day,
       afterSchedule: after,
       workStartAt: workStart,
       afterMinutesWorked: minutes,
@@ -171,14 +171,14 @@ void main() {
     final rules = HourValueRule.fromRows([
       row(
         1,
-        HourValueRules.valueAfterXScheduleRule,
+        HourValueRuleLabels.valueAfterXScheduleRule,
         after: DateTime(0, 1, 1, 20),
       ), // no work start
-      row(2, HourValueRules.dayWeekRule, day: 'someday'),
-      row(3, HourValueRules.valueAfterXHoursRule, minutes: 0),
-      row(4, HourValueRules.dayWeekRule, day: 'sunday', value: null),
+      row(2, HourValueRuleLabels.dayWeekRule, day: 'someday'),
+      row(3, HourValueRuleLabels.valueAfterXHoursRule, minutes: 0),
+      row(4, HourValueRuleLabels.dayWeekRule, day: 'sunday', value: null),
       row(5, 'unknown'),
-      row(6, HourValueRules.dayWeekRule, day: 'monday'), // valid
+      row(6, HourValueRuleLabels.dayWeekRule, day: 'monday'), // valid
     ]);
 
     expect(rules.length, 1);

@@ -11,8 +11,8 @@ import 'package:on_time/utils/common_objs.dart';
 import 'package:on_time/utils/labels.dart';
 
 class ValueRuleModal extends StatefulWidget {
-  final HourValuePolitic? currentRule;
-  final List<HourValuePolitic> savedRules; // to not allow repeated rules
+  final HourValueRuleRow? currentRule;
+  final List<HourValueRuleRow> savedRules; // to not allow repeated rules
   const ValueRuleModal({
     super.key,
     this.currentRule,
@@ -24,7 +24,7 @@ class ValueRuleModal extends StatefulWidget {
 }
 
 class _ValueRuleModal extends State<ValueRuleModal> {
-  late HourValuePolitic? currentRule = widget.currentRule;
+  late HourValueRuleRow? currentRule = widget.currentRule;
   String? ruleDescription;
   String? ruleDay;
   double ruleValue = 0;
@@ -38,17 +38,18 @@ class _ValueRuleModal extends State<ValueRuleModal> {
     if (currentRule != null) {
       isEdit = true;
       ruleDescription = currentRule?.ruleDescription;
-      ruleDay = currentRule?.dayOffWeek;
+      ruleDay = currentRule?.dayOfWeek;
       ruleValue = currentRule?.hourValue ?? 0;
 
       // a saved rule may have missing fields -> they stay empty to be filled
       final minutes = currentRule?.afterMinutesWorked;
       final after = currentRule?.afterSchedule;
       final workStart = currentRule?.workStartAt;
-      if (ruleDescription == HourValueRules.valueAfterXHoursRule &&
+      if (ruleDescription == HourValueRuleLabels.valueAfterXHoursRule &&
           minutes != null) {
         ruleHour = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
-      } else if (ruleDescription == HourValueRules.valueAfterXScheduleRule) {
+      } else if (ruleDescription ==
+          HourValueRuleLabels.valueAfterXScheduleRule) {
         if (after != null) ruleHour = TimeOfDay.fromDateTime(after);
         if (workStart != null) {
           workStartAtSchedule = TimeOfDay.fromDateTime(workStart);
@@ -103,16 +104,16 @@ class _ValueRuleModal extends State<ValueRuleModal> {
   }
 
   // rule from the fields, null while a field the type needs is missing
-  HourValuePoliticsCompanion? _buildRule() {
+  HourValueRulesCompanion? _buildRule() {
     final description = ruleDescription;
     if (description.isNullOrEmpty || ruleValue <= 0) return null;
 
     DateTime? asDate(TimeOfDay? time) =>
         time == null ? null : DateTime(0, 1, 1, time.hour, time.minute);
 
-    final isDay = description == HourValueRules.dayWeekRule;
-    final isHours = description == HourValueRules.valueAfterXHoursRule;
-    final isTime = description == HourValueRules.valueAfterXScheduleRule;
+    final isDay = description == HourValueRuleLabels.dayWeekRule;
+    final isHours = description == HourValueRuleLabels.valueAfterXHoursRule;
+    final isTime = description == HourValueRuleLabels.valueAfterXScheduleRule;
 
     if (isDay && ruleDay.isNullOrEmpty) return null;
     if (isHours && (ruleHour == null || _minutes(ruleHour!) == 0)) return null;
@@ -120,13 +121,13 @@ class _ValueRuleModal extends State<ValueRuleModal> {
       return null;
     }
 
-    return HourValuePoliticsCompanion(
+    return HourValueRulesCompanion(
       // editing -> same row
       id: isEdit ? drift.Value(currentRule!.id) : const drift.Value.absent(),
       ruleDescription: drift.Value(description!),
       hourValue: drift.Value(ruleValue),
       // only the fields of the type, the others cleared (type may have changed while editing)
-      dayOffWeek: drift.Value(isDay ? ruleDay : null),
+      dayOfWeek: drift.Value(isDay ? ruleDay : null),
       afterMinutesWorked: drift.Value(isHours ? _minutes(ruleHour!) : 0),
       afterSchedule: drift.Value(isTime ? asDate(ruleHour) : null),
       workStartAt: drift.Value(isTime ? asDate(workStartAtSchedule) : null),
@@ -136,10 +137,10 @@ class _ValueRuleModal extends State<ValueRuleModal> {
   int _minutes(TimeOfDay time) => time.hour * 60 + time.minute;
 
   // same day / time / hours as another saved rule -> only one is allowed
-  bool _isDuplicate(HourValuePoliticsCompanion rule) {
+  bool _isDuplicate(HourValueRulesCompanion rule) {
     final key = HourValueRule.keyOf(
       description: rule.ruleDescription.value,
-      dayOffWeek: rule.dayOffWeek.value,
+      dayOfWeek: rule.dayOfWeek.value,
       afterSchedule: rule.afterSchedule.value,
       afterMinutesWorked: rule.afterMinutesWorked.value,
     );
@@ -183,7 +184,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                   ),
                 ),
                 Text(
-                  HourValueRules.newRule.tr(),
+                  HourValueRuleLabels.newRule.tr(),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 16),
@@ -192,7 +193,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                 DropdownButtonFormField<String>(
                   initialValue: ruleDescription,
                   decoration: InputDecoration(
-                    labelText: HourValueRules.ruleType.tr(),
+                    labelText: HourValueRuleLabels.ruleType.tr(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -200,9 +201,9 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                   items:
                       CommonObjs.hourValueRulesDescriptions
                           .map(
-                            (regra) => DropdownMenuItem(
-                              value: regra,
-                              child: Text(regra.tr()),
+                            (rule) => DropdownMenuItem(
+                              value: rule,
+                              child: Text(rule.tr()),
                             ),
                           )
                           .toList(),
@@ -213,11 +214,11 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                 SizedBox(height: 16),
 
                 // Campo condicional
-                if (ruleDescription == HourValueRules.dayWeekRule) ...[
+                if (ruleDescription == HourValueRuleLabels.dayWeekRule) ...[
                   DropdownButtonFormField<String>(
                     initialValue: ruleDay,
                     decoration: InputDecoration(
-                      labelText: HourValueRules.dayOfWeek.tr(),
+                      labelText: HourValueRuleLabels.dayOfWeek.tr(),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -240,9 +241,9 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                       decoration: InputDecoration(
                         labelText:
                             ruleDescription ==
-                                    HourValueRules.valueAfterXHoursRule
-                                ? HourValueRules.afterXHours.tr()
-                                : HourValueRules.afterXSchedule.tr(),
+                                    HourValueRuleLabels.valueAfterXHoursRule
+                                ? HourValueRuleLabels.afterXHours.tr()
+                                : HourValueRuleLabels.afterXSchedule.tr(),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -250,7 +251,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                       child: Text(
                         ruleHour != null
                             ? ruleHour!.format(context)
-                            : HourValueRules.selectSchedule.tr(),
+                            : HourValueRuleLabels.selectSchedule.tr(),
                         style: TextStyle(fontSize: 16),
                       ),
                     ),
@@ -260,14 +261,14 @@ class _ValueRuleModal extends State<ValueRuleModal> {
 
                 // if rule choosen is after schedule, we need to say at what time the work starts
                 if (ruleDescription ==
-                    HourValueRules.valueAfterXScheduleRule) ...[
+                    HourValueRuleLabels.valueAfterXScheduleRule) ...[
                   InkWell(
                     onTap:
                         () =>
                             _pickTime(setModalState, isWorkStartSchedule: true),
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: HourValueRules.workStartsAt.tr(),
+                        labelText: HourValueRuleLabels.workStartsAt.tr(),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -275,7 +276,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                       child: Text(
                         workStartAtSchedule != null
                             ? workStartAtSchedule!.format(context)
-                            : HourValueRules.selectSchedule.tr(),
+                            : HourValueRuleLabels.selectSchedule.tr(),
                         style: TextStyle(fontSize: 16),
                       ),
                     ),
@@ -287,7 +288,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                   onTap: () => _openNumericKeyboard(context),
                   child: InputDecorator(
                     decoration: InputDecoration(
-                      labelText: HourValueRules.hourValue.tr(),
+                      labelText: HourValueRuleLabels.hourValue.tr(),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -307,7 +308,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                 if (isDuplicate) ...[
                   SizedBox(height: 12),
                   Text(
-                    HourValueRules.duplicateRuleMsg.tr(),
+                    HourValueRuleLabels.duplicateRuleMsg.tr(),
                     style: TextStyle(color: AppColors.deleteButton),
                   ),
                 ],

@@ -12,14 +12,14 @@ sealed class HourValueRule {
   final double hourValue;
 
   // table row -> rule. Invalid rows (missing fields) are logged and ignored, they never break the calculation
-  static HourValueRule? fromRow(HourValuePolitic row) {
+  static HourValueRule? fromRow(HourValueRuleRow row) {
     final value = row.hourValue;
     HourValueRule? rule;
 
     if (value != null) {
       switch (row.ruleDescription) {
-        case HourValueRules.dayWeekRule:
-          final index = CommonObjs.daysOfWeek.indexOf(row.dayOffWeek ?? '');
+        case HourValueRuleLabels.dayWeekRule:
+          final index = CommonObjs.daysOfWeek.indexOf(row.dayOfWeek ?? '');
           if (index >= 0) {
             rule = DayOfWeekRule(
               id: row.id,
@@ -27,7 +27,7 @@ sealed class HourValueRule {
               weekday: index + 1, // daysOfWeek starts at monday
             );
           }
-        case HourValueRules.valueAfterXScheduleRule:
+        case HourValueRuleLabels.valueAfterXScheduleRule:
           final after = row.afterSchedule;
           final workStart = row.workStartAt;
           if (after != null && workStart != null) {
@@ -38,7 +38,7 @@ sealed class HourValueRule {
               workStartMinuteOfDay: workStart.hour * 60 + workStart.minute,
             );
           }
-        case HourValueRules.valueAfterXHoursRule:
+        case HourValueRuleLabels.valueAfterXHoursRule:
           final minutes = row.afterMinutesWorked;
           if (minutes != null && minutes > 0) {
             rule = AfterHoursWorkedRule(
@@ -61,29 +61,31 @@ sealed class HourValueRule {
     return rule;
   }
 
-  static List<HourValueRule> fromRows(Iterable<HourValuePolitic> rows) =>
+  static List<HourValueRule> fromRows(Iterable<HourValueRuleRow> rows) =>
       rows.map(fromRow).nonNulls.toList();
 
   // what makes two rules the same -> only one rule per day of the week, per time of day and per hours worked
   static String? keyOf({
     required String? description,
-    String? dayOffWeek,
+    String? dayOfWeek,
     DateTime? afterSchedule,
     int? afterMinutesWorked,
   }) {
     return switch (description) {
-      HourValueRules.dayWeekRule when dayOffWeek != null => 'day:$dayOffWeek',
-      HourValueRules.valueAfterXScheduleRule when afterSchedule != null =>
+      HourValueRuleLabels.dayWeekRule when dayOfWeek != null =>
+        'day:$dayOfWeek',
+      HourValueRuleLabels.valueAfterXScheduleRule when afterSchedule != null =>
         'time:${afterSchedule.hour}:${afterSchedule.minute}',
-      HourValueRules.valueAfterXHoursRule when afterMinutesWorked != null =>
+      HourValueRuleLabels.valueAfterXHoursRule
+          when afterMinutesWorked != null =>
         'hours:$afterMinutesWorked',
       _ => null,
     };
   }
 
-  static String? _keyOfRow(HourValuePolitic row) => keyOf(
+  static String? _keyOfRow(HourValueRuleRow row) => keyOf(
     description: row.ruleDescription,
-    dayOffWeek: row.dayOffWeek,
+    dayOfWeek: row.dayOfWeek,
     afterSchedule: row.afterSchedule,
     afterMinutesWorked: row.afterMinutesWorked,
   );
@@ -91,13 +93,13 @@ sealed class HourValueRule {
   // a saved rule has the same key (the rule being edited doesn't count)
   static bool hasDuplicate(
     String? key,
-    List<HourValuePolitic> saved, {
+    List<HourValueRuleRow> saved, {
     int? ignoreId,
   }) =>
       key != null && saved.any((r) => r.id != ignoreId && _keyOfRow(r) == key);
 
   // rules repeating an older one (saved before the validation existed) -> not used, the oldest one is
-  static Set<int> unusedDuplicateIds(List<HourValuePolitic> rows) {
+  static Set<int> unusedDuplicateIds(List<HourValueRuleRow> rows) {
     final seen = <String>{};
     final unused = <int>{};
 

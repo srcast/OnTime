@@ -51,7 +51,7 @@ class AnalysisPageVM extends ChangeNotifier {
 
     _firstDayOfWeek = weekday;
     if (_viewMode == AnalysisViewMode.week) {
-      _handelsStartEndDate();
+      _updateStartEndDate();
       getData();
     }
   }
@@ -62,7 +62,7 @@ class AnalysisPageVM extends ChangeNotifier {
         DateTime.now(),
       ); // better controller when advance and go back in date
       _viewMode = mode;
-      _handelsStartEndDate();
+      _updateStartEndDate();
       getData();
     }
   }
@@ -90,7 +90,7 @@ class AnalysisPageVM extends ChangeNotifier {
         break;
     }
 
-    _handelsStartEndDate();
+    _updateStartEndDate();
     getData();
   }
 
@@ -117,11 +117,11 @@ class AnalysisPageVM extends ChangeNotifier {
         break;
     }
 
-    _handelsStartEndDate();
+    _updateStartEndDate();
     getData();
   }
 
-  void _handelsStartEndDate() {
+  void _updateStartEndDate() {
     switch (_viewMode) {
       case AnalysisViewMode.week:
         // days since the first day of the week

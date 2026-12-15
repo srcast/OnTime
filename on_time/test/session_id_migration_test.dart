@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/legacy_schema.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/database/migrations/session_id_migration.dart';
 import 'package:on_time/helpers/generic_helper.dart';
@@ -43,9 +44,9 @@ void main() {
         );
 
     Future<void> point(DateTime date, String sessionId, bool getIn) => db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: date,
             sessionId: sessionId,
             getIn: getIn,
@@ -71,9 +72,9 @@ void main() {
       double hv,
       double profit,
     ) => db
-        .into(db.session)
+        .into(db.sessions)
         .insert(
-          SessionCompanion.insert(
+          SessionsCompanion.insert(
             sessionId: id,
             day: day,
             minutesWorked: min,
@@ -86,11 +87,7 @@ void main() {
     await session('202515', DateTime(2025, 1, 5), 180, 12, 99);
     await session('20251115', DateTime(2025, 11, 15), 60, 10, 10);
 
-    // v1 schema had no currency_code (added in v3)
-    await db.customStatement(
-      'ALTER TABLE configurations DROP COLUMN currency_code',
-    );
-    await db.customStatement('PRAGMA user_version = 1');
+    await toLegacySchema(db, version: 1);
     await db.close();
 
     // reopen -> upgrade runs
@@ -101,7 +98,7 @@ void main() {
     });
 
     final points =
-        await (db.select(db.pontos)
+        await (db.select(db.points)
           ..orderBy([(p) => OrderingTerm.asc(p.date)])).get();
     expect(points.map((p) => p.sessionId).toList(), [
       '20250105',
@@ -125,7 +122,7 @@ void main() {
     ]);
 
     final sessions = {
-      for (final s in await db.select(db.session).get()) s.sessionId: s,
+      for (final s in await db.select(db.sessions).get()) s.sessionId: s,
     };
     expect(sessions.keys.toSet(), {
       '20250105',

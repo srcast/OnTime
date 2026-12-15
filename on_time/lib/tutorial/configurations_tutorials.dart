@@ -24,7 +24,7 @@ void showConfigurationsTutorial(
     onFinish: () {
       flow.advance();
       context.go(
-        '${Routes.configurationsPage}/${Routes.configDegineHourValuePage}',
+        '${Routes.configurationsPage}/${Routes.configDefineHourValuePage}',
       );
     },
     onSkip: () {

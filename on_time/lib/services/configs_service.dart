@@ -48,22 +48,22 @@ class ConfigsService {
     .write(ConfigurationsCompanion(hourValueBase: Value(value)));
   }
 
-  Future<List<HourValuePolitic>> getHourValuePolitics() async {
-    return await (db.select(db.hourValuePolitics)
+  Future<List<HourValueRuleRow>> getHourValueRules() async {
+    return await (db.select(db.hourValueRules)
       ..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
   }
 
-  Future<void> insertRule(HourValuePoliticsCompanion rule) async {
-    await db.into(db.hourValuePolitics).insert(rule);
+  Future<void> insertRule(HourValueRulesCompanion rule) async {
+    await db.into(db.hourValueRules).insert(rule);
   }
 
-  Future<void> deleteRule(HourValuePolitic ruleToDelete) async {
-    await (db.delete(db.hourValuePolitics)
+  Future<void> deleteRule(HourValueRuleRow ruleToDelete) async {
+    await (db.delete(db.hourValueRules)
       ..where((p) => p.id.equals(ruleToDelete.id))).go();
   }
 
-  Future<int> updateRule(HourValuePoliticsCompanion ruleToUpdate) async {
-    return await (db.update(db.hourValuePolitics)
+  Future<int> updateRule(HourValueRulesCompanion ruleToUpdate) async {
+    return await (db.update(db.hourValueRules)
       ..where((p) => p.id.equals(ruleToUpdate.id.value))).write(ruleToUpdate);
   }
 

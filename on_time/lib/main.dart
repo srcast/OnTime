@@ -58,7 +58,7 @@ void main() async {
       fallbackLocale: const Locale('en'),
       saveLocale: true,
       startLocale: GenericHelper.getLocaleFromDBLang(
-        GenericHelper.getALanguageOptfromString(config.language),
+        GenericHelper.getLanguageOptionFromString(config.language),
       ),
       child: MultiProvider(
         providers: [

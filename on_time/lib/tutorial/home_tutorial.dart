@@ -17,9 +17,9 @@ class HomeTutorialKeys {
   final pointDelete = GlobalKey();
 }
 
-Ponto homeTutorialExamplePoint() {
+Point homeTutorialExamplePoint() {
   final now = DateTime.now();
-  return Ponto(
+  return Point(
     id: 1,
     date: DateTime(now.year, now.month, now.day, 10),
     sessionId: '1',

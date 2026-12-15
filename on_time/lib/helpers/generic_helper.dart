@@ -24,7 +24,7 @@ class GenericHelper {
   static String getAppThemeAsString(AppThemeMode theme) =>
       theme.toString().split('.').last;
 
-  static AppThemeMode getAppThemefromString(String? value) {
+  static AppThemeMode getAppThemeFromString(String? value) {
     return AppThemeMode.values.firstWhere(
       (theme) => getAppThemeAsString(theme) == value,
       orElse: () => AppThemeMode.system,
@@ -34,7 +34,7 @@ class GenericHelper {
   static String getLanguageOptAsString(LanguageOptions lang) =>
       lang.toString().split('.').last;
 
-  static LanguageOptions getALanguageOptfromString(String? value) {
+  static LanguageOptions getLanguageOptionFromString(String? value) {
     return LanguageOptions.values.firstWhere(
       (lang) => getLanguageOptAsString(lang) == value,
       orElse: () => LanguageOptions.english,

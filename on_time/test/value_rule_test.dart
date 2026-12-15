@@ -7,19 +7,19 @@ import 'package:on_time/layout/widgets/value_rule_modal.dart';
 import 'package:on_time/models/hour_value_rule.dart';
 import 'package:on_time/utils/labels.dart';
 
-HourValuePolitic dayRule(int id, String day, {double value = 30}) =>
-    HourValuePolitic(
+HourValueRuleRow dayRule(int id, String day, {double value = 30}) =>
+    HourValueRuleRow(
       id: id,
-      ruleDescription: HourValueRules.dayWeekRule,
+      ruleDescription: HourValueRuleLabels.dayWeekRule,
       hourValue: value,
-      dayOffWeek: day,
+      dayOfWeek: day,
       afterMinutesWorked: 0,
     );
 
-HourValuePolitic hoursRule(int id, int minutes, double value) =>
-    HourValuePolitic(
+HourValueRuleRow hoursRule(int id, int minutes, double value) =>
+    HourValueRuleRow(
       id: id,
-      ruleDescription: HourValueRules.valueAfterXHoursRule,
+      ruleDescription: HourValueRuleLabels.valueAfterXHoursRule,
       hourValue: value,
       afterMinutesWorked: minutes,
     );
@@ -27,14 +27,14 @@ HourValuePolitic hoursRule(int id, int minutes, double value) =>
 // what the modal returned when it closed
 class ModalResult {
   bool closed = false;
-  HourValuePoliticsCompanion? rule;
+  HourValueRulesCompanion? rule;
 }
 
 void main() {
   group('Regras repetidas', () {
     String? dayKey(String day) => HourValueRule.keyOf(
-      description: HourValueRules.dayWeekRule,
-      dayOffWeek: day,
+      description: HourValueRuleLabels.dayWeekRule,
+      dayOfWeek: day,
     );
 
     test('Mesmo dia da semana e repetido, outro dia nao', () {
@@ -51,7 +51,7 @@ void main() {
 
     test('Mesmas horas trabalhadas e repetido', () {
       final key = HourValueRule.keyOf(
-        description: HourValueRules.valueAfterXHoursRule,
+        description: HourValueRuleLabels.valueAfterXHoursRule,
         afterMinutesWorked: 240,
       );
 
@@ -76,13 +76,13 @@ void main() {
         baseValue: 10,
       );
       final points = [
-        Ponto(
+        Point(
           id: 1,
           date: DateTime(2026, 11, 2, 8),
           sessionId: '',
           getIn: true,
         ),
-        Ponto(
+        Point(
           id: 2,
           date: DateTime(2026, 11, 2, 13),
           sessionId: '',
@@ -96,8 +96,8 @@ void main() {
   group('Modal das regras', () {
     Future<ModalResult> openModal(
       WidgetTester tester, {
-      HourValuePolitic? currentRule,
-      List<HourValuePolitic> savedRules = const [],
+      HourValueRuleRow? currentRule,
+      List<HourValueRuleRow> savedRules = const [],
     }) async {
       final result = ModalResult();
 
@@ -109,17 +109,16 @@ void main() {
               builder:
                   (context) => TextButton(
                     onPressed: () async {
-                      result.rule = await showModalBottomSheet<
-                        HourValuePoliticsCompanion
-                      >(
-                        context: context,
-                        isScrollControlled: true,
-                        builder:
-                            (_) => ValueRuleModal(
-                              currentRule: currentRule,
-                              savedRules: savedRules,
-                            ),
-                      );
+                      result.rule =
+                          await showModalBottomSheet<HourValueRulesCompanion>(
+                            context: context,
+                            isScrollControlled: true,
+                            builder:
+                                (_) => ValueRuleModal(
+                                  currentRule: currentRule,
+                                  savedRules: savedRules,
+                                ),
+                          );
                       result.closed = true;
                     },
                     child: const Text('open'),
@@ -159,7 +158,7 @@ void main() {
 
       expect(result.closed, true);
       expect(result.rule!.id.value, 5);
-      expect(result.rule!.dayOffWeek.value, 'monday');
+      expect(result.rule!.dayOfWeek.value, 'monday');
       expect(result.rule!.hourValue.value, 25);
     });
 
@@ -175,7 +174,7 @@ void main() {
       );
 
       expect(canSave(tester), true);
-      expect(find.text(HourValueRules.duplicateRuleMsg), findsNothing);
+      expect(find.text(HourValueRuleLabels.duplicateRuleMsg), findsNothing);
 
       // day dropdown -> sunday
       await tester.tap(find.text('monday'));
@@ -183,7 +182,7 @@ void main() {
       await tester.tap(find.text('sunday').last);
       await tester.pumpAndSettle();
 
-      expect(find.text(HourValueRules.duplicateRuleMsg), findsOneWidget);
+      expect(find.text(HourValueRuleLabels.duplicateRuleMsg), findsOneWidget);
       expect(canSave(tester), false);
     });
   });

@@ -2,9 +2,9 @@ import 'package:on_time/utils/labels.dart';
 
 class CommonObjs {
   static const hourValueRulesDescriptions = [
-    HourValueRules.dayWeekRule,
-    HourValueRules.valueAfterXHoursRule,
-    HourValueRules.valueAfterXScheduleRule,
+    HourValueRuleLabels.dayWeekRule,
+    HourValueRuleLabels.valueAfterXHoursRule,
+    HourValueRuleLabels.valueAfterXScheduleRule,
   ];
 
   static const daysOfWeek = [

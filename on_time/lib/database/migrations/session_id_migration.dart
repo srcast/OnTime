@@ -11,11 +11,11 @@ import 'package:on_time/helpers/points_helper.dart';
 class SessionIdMigration {
   static Future<void> run(AppDatabase db) async {
     final points =
-        await (db.select(db.pontos)
+        await (db.select(db.points)
           ..orderBy([(p) => OrderingTerm.asc(p.date)])).get();
 
     // legacy id -> new id -> points of that session
-    final groups = <String, Map<String, List<Ponto>>>{};
+    final groups = <String, Map<String, List<Point>>>{};
     for (final point in points) {
       final candidates = legacyCandidates(point.sessionId);
       if (candidates.isEmpty) continue; // already in the new format
@@ -32,9 +32,9 @@ class SessionIdMigration {
 
       for (final entry in byNewId.entries) {
         for (int i = 0; i < entry.value.length; i++) {
-          await (db.update(db.pontos)
+          await (db.update(db.points)
             ..where((p) => p.id.equals(entry.value[i].id))).write(
-            PontosCompanion(
+            PointsCompanion(
               sessionId: Value(entry.key),
               // collided sessions had in/out computed with both days mixed
               getIn: collided ? Value(i.isEven) : const Value.absent(),
@@ -47,9 +47,9 @@ class SessionIdMigration {
     // sessions
     final configs = await db.select(db.configurations).get();
     final hourValueBase = configs.firstOrNull?.hourValueBase ?? 0;
-    final rules = await db.select(db.hourValuePolitics).get();
+    final rules = await db.select(db.hourValueRules).get();
 
-    for (final session in await db.select(db.session).get()) {
+    for (final session in await db.select(db.sessions).get()) {
       final candidates = legacyCandidates(session.sessionId);
       if (candidates.isEmpty) continue;
 
@@ -62,9 +62,9 @@ class SessionIdMigration {
             candidates.length == 1 ? candidates.first : session.day,
           );
 
-      await (db.update(db.session)..where(
+      await (db.update(db.sessions)..where(
         (s) => s.sessionId.equals(session.sessionId),
-      )).write(SessionCompanion(sessionId: Value(newId)));
+      )).write(SessionsCompanion(sessionId: Value(newId)));
     }
 
     for (final legacyId in groups.keys) {
@@ -72,7 +72,7 @@ class SessionIdMigration {
       if (byNewId.length < 2) continue;
 
       // stored values mix both days -> rebuild each session from its points
-      await (db.delete(db.session)
+      await (db.delete(db.sessions)
         ..where((s) => s.sessionId.equals(legacyId))).go();
 
       for (final entry in byNewId.entries) {
@@ -113,7 +113,7 @@ class SessionIdMigration {
     ];
   }
 
-  static String _newIdForPoint(Ponto point, List<DateTime> candidates) {
+  static String _newIdForPoint(Point point, List<DateTime> candidates) {
     final pointDay = DateTime(
       point.date.year,
       point.date.month,
@@ -139,8 +139,8 @@ class SessionIdMigration {
   static Future<void> _insertRecalculatedSession(
     AppDatabase db,
     String sessionId,
-    List<Ponto> points,
-    List<HourValuePolitic> rules,
+    List<Point> points,
+    List<HourValueRuleRow> rules,
     double hourValueBase,
   ) async {
     final day = DateTime(
@@ -166,9 +166,9 @@ class SessionIdMigration {
     }
 
     await db
-        .into(db.session)
+        .into(db.sessions)
         .insert(
-          SessionCompanion.insert(
+          SessionsCompanion.insert(
             sessionId: sessionId,
             day: day,
             minutesWorked: minutesWorked,

@@ -9,28 +9,28 @@ import 'package:on_time/utils/labels.dart';
 void main() {
   late AppDatabase db;
 
-  late List<HourValuePolitic> rules;
+  late List<HourValueRuleRow> rules;
 
   setUp(() async {
     db = AppDatabase(executor: NativeDatabase.memory());
 
     // ao domingo
     await db
-        .into(db.hourValuePolitics)
+        .into(db.hourValueRules)
         .insert(
-          HourValuePoliticsCompanion.insert(
-            ruleDescription: HourValueRules.dayWeekRule,
-            dayOffWeek: Value(CommonObjs.daysOfWeek[6]),
+          HourValueRulesCompanion.insert(
+            ruleDescription: HourValueRuleLabels.dayWeekRule,
+            dayOfWeek: Value(CommonObjs.daysOfWeek[6]),
             hourValue: Value(27),
           ),
         );
 
     // depois das 23h
     await db
-        .into(db.hourValuePolitics)
+        .into(db.hourValueRules)
         .insert(
-          HourValuePoliticsCompanion.insert(
-            ruleDescription: HourValueRules.valueAfterXScheduleRule,
+          HourValueRulesCompanion.insert(
+            ruleDescription: HourValueRuleLabels.valueAfterXScheduleRule,
             afterSchedule: Value(DateTime(0, 1, 1, 23, 0)),
             workStartAt: Value(DateTime(0, 1, 1, 18, 0)),
             hourValue: Value(23),
@@ -39,10 +39,10 @@ void main() {
 
     // depois das 01h
     await db
-        .into(db.hourValuePolitics)
+        .into(db.hourValueRules)
         .insert(
-          HourValuePoliticsCompanion.insert(
-            ruleDescription: HourValueRules.valueAfterXScheduleRule,
+          HourValueRulesCompanion.insert(
+            ruleDescription: HourValueRuleLabels.valueAfterXScheduleRule,
             afterSchedule: Value(DateTime(0, 1, 1, 1, 0)),
             workStartAt: Value(DateTime(0, 1, 1, 18, 0)),
             hourValue: Value(26),
@@ -51,10 +51,10 @@ void main() {
 
     // depois de 4h
     await db
-        .into(db.hourValuePolitics)
+        .into(db.hourValueRules)
         .insert(
-          HourValuePoliticsCompanion.insert(
-            ruleDescription: HourValueRules.valueAfterXHoursRule,
+          HourValueRulesCompanion.insert(
+            ruleDescription: HourValueRuleLabels.valueAfterXHoursRule,
             afterMinutesWorked: Value(240),
             hourValue: Value(20),
           ),
@@ -62,16 +62,16 @@ void main() {
 
     // depois de 6h
     await db
-        .into(db.hourValuePolitics)
+        .into(db.hourValueRules)
         .insert(
-          HourValuePoliticsCompanion.insert(
-            ruleDescription: HourValueRules.valueAfterXHoursRule,
+          HourValueRulesCompanion.insert(
+            ruleDescription: HourValueRuleLabels.valueAfterXHoursRule,
             afterMinutesWorked: Value(360),
             hourValue: Value(22),
           ),
         );
 
-    rules = await db.select(db.hourValuePolitics).get();
+    rules = await db.select(db.hourValueRules).get();
   });
 
   tearDown(() async {
@@ -80,9 +80,9 @@ void main() {
 
   test('Teste lucro ao Domingo', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 14, 16, 0),
             sessionId: '2025914',
             getIn: true,
@@ -90,16 +90,16 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 14, 18, 33),
             sessionId: '2025914',
             getIn: false,
           ),
         );
 
-    final points = await db.select(db.pontos).get();
+    final points = await db.select(db.points).get();
 
     final profit = PointsHelper.getSessionProfit(
       DateTime(2025, 9, 14),
@@ -113,9 +113,9 @@ void main() {
 
   test('Teste lucro dia Normal', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 18, 0),
             sessionId: '2025915',
             getIn: true,
@@ -123,17 +123,17 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 20, 33),
             sessionId: '2025915',
             getIn: false,
           ),
         );
 
-    final points = await db.select(db.pontos).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final points = await db.select(db.points).get();
+    final rules = await db.select(db.hourValueRules).get();
 
     final profit = PointsHelper.getSessionProfit(
       DateTime(2025, 9, 15),
@@ -147,9 +147,9 @@ void main() {
 
   test('Teste lucro ao fim de 4h e 6h de trabalho', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 9, 0),
             sessionId: '2025915',
             getIn: true,
@@ -157,9 +157,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 12, 30),
             sessionId: '2025915',
             getIn: false,
@@ -167,9 +167,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 13, 0),
             sessionId: '2025915',
             getIn: true,
@@ -177,17 +177,17 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 18, 0),
             sessionId: '2025915',
             getIn: false,
           ),
         );
 
-    final points = await db.select(db.pontos).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final points = await db.select(db.points).get();
+    final rules = await db.select(db.hourValueRules).get();
 
     final profit = PointsHelper.getSessionProfit(
       DateTime(2025, 9, 15),
@@ -201,9 +201,9 @@ void main() {
 
   test('Teste lucro apos as 23h', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 18, 0),
             sessionId: '2025915',
             getIn: true,
@@ -211,9 +211,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 21, 45),
             sessionId: '2025915',
             getIn: false,
@@ -221,9 +221,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 22, 0),
             sessionId: '2025915',
             getIn: true,
@@ -231,17 +231,17 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 16, 0, 15),
             sessionId: '2025915',
             getIn: false,
           ),
         );
 
-    final points = await db.select(db.pontos).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final points = await db.select(db.points).get();
+    final rules = await db.select(db.hourValueRules).get();
 
     final profit = PointsHelper.getSessionProfit(
       DateTime(2025, 9, 15),
@@ -255,9 +255,9 @@ void main() {
 
   test('Teste lucro apos as 01h', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 18, 0),
             sessionId: '2025915',
             getIn: true,
@@ -265,9 +265,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 21, 45),
             sessionId: '2025915',
             getIn: false,
@@ -275,9 +275,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 22, 0),
             sessionId: '2025915',
             getIn: true,
@@ -285,17 +285,17 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 16, 2, 30),
             sessionId: '2025915',
             getIn: false,
           ),
         );
 
-    final points = await db.select(db.pontos).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final points = await db.select(db.points).get();
+    final rules = await db.select(db.hourValueRules).get();
 
     final profit = PointsHelper.getSessionProfit(
       DateTime(2025, 9, 15),
@@ -309,9 +309,9 @@ void main() {
 
   test('Teste lucro normal sem regras especiais', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 18, 0),
             sessionId: '2025915',
             getIn: true,
@@ -319,9 +319,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 21, 45),
             sessionId: '2025915',
             getIn: false,
@@ -329,9 +329,9 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 22, 0),
             sessionId: '2025915',
             getIn: true,
@@ -339,17 +339,17 @@ void main() {
         );
 
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 16, 2, 30),
             sessionId: '2025915',
             getIn: false,
           ),
         );
 
-    final points = await db.select(db.pontos).get();
-    List<HourValuePolitic> rulesAux = List.empty();
+    final points = await db.select(db.points).get();
+    List<HourValueRuleRow> rulesAux = List.empty();
 
     final profit = PointsHelper.getSessionProfit(
       DateTime(2025, 9, 15),
@@ -363,19 +363,19 @@ void main() {
 
   test('Teste valor/hora apos 23h, com pontos', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 23, 7),
             sessionId: '2025915',
             getIn: true,
           ),
         );
     final points =
-        await (db.select(db.pontos)..orderBy([
+        await (db.select(db.points)..orderBy([
           (p) => OrderingTerm(expression: p.date, mode: OrderingMode.asc),
         ])).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final rules = await db.select(db.hourValueRules).get();
     final value = PointsHelper.getHourValueInUseFromRules(
       DateTime(2025, 9, 15, 23, 20),
       DateTime(2025, 9, 15),
@@ -388,10 +388,10 @@ void main() {
 
   test('Teste valor/hora apos 23h, sem  pontos', () async {
     final points =
-        await (db.select(db.pontos)..orderBy([
+        await (db.select(db.points)..orderBy([
           (p) => OrderingTerm(expression: p.date, mode: OrderingMode.asc),
         ])).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final rules = await db.select(db.hourValueRules).get();
     final value = PointsHelper.getHourValueInUseFromRules(
       DateTime(2025, 9, 15, 23, 20),
       DateTime(2025, 9, 15),
@@ -404,19 +404,19 @@ void main() {
 
   test('Teste valor/hora normal, com pontos', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 15, 18, 7),
             sessionId: '2025915',
             getIn: true,
           ),
         );
     final points =
-        await (db.select(db.pontos)..orderBy([
+        await (db.select(db.points)..orderBy([
           (p) => OrderingTerm(expression: p.date, mode: OrderingMode.asc),
         ])).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final rules = await db.select(db.hourValueRules).get();
     final value = PointsHelper.getHourValueInUseFromRules(
       DateTime(2025, 9, 15, 20, 20),
       DateTime(2025, 9, 15),
@@ -429,19 +429,19 @@ void main() {
 
   test('Teste valor/hora dommingo, com pontos', () async {
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2025, 9, 14, 18, 7),
             sessionId: '2025914',
             getIn: true,
           ),
         );
     final points =
-        await (db.select(db.pontos)..orderBy([
+        await (db.select(db.points)..orderBy([
           (p) => OrderingTerm(expression: p.date, mode: OrderingMode.asc),
         ])).get();
-    final rules = await db.select(db.hourValuePolitics).get();
+    final rules = await db.select(db.hourValueRules).get();
     final value = PointsHelper.getHourValueInUseFromRules(
       DateTime(2025, 9, 14, 20, 20),
       DateTime(2025, 9, 14),

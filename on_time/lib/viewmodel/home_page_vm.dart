@@ -21,9 +21,9 @@ class HomePageVM extends ChangeNotifier {
   int _sessionMinutes = 0;
   double _hourValue = 0;
   double _sessionProfit = 0;
-  List<Ponto> _pointsUI =
-      []; // points of the day -> its used to show on screen day's points. It can has points from diferent sessions
-  List<Ponto> _pointsSession =
+  List<Point> _pointsUI =
+      []; // points of the day -> its used to show on screen day's points. It can has points from different sessions
+  List<Point> _pointsSession =
       []; // points for the session -> its used to update summary
 
   HomePageVM(this._pointsService, this._configsService) {
@@ -43,7 +43,7 @@ class HomePageVM extends ChangeNotifier {
 
   double get sessionProfit => _sessionProfit;
 
-  List<Ponto> get points => _pointsUI;
+  List<Point> get points => _pointsUI;
 
   //////////
 
@@ -88,7 +88,7 @@ class HomePageVM extends ChangeNotifier {
     // }
   }
 
-  Future<void> deletePoint(Ponto pointToDelete) async {
+  Future<void> deletePoint(Point pointToDelete) async {
     try {
       await _pointsService.deletePoint(pointToDelete);
     } catch (e, s) {
@@ -98,7 +98,7 @@ class HomePageVM extends ChangeNotifier {
     await _getSessionPoints();
   }
 
-  Future<void> updatePoint(Ponto pointToUpdate, DateTime newDate) async {
+  Future<void> updatePoint(Point pointToUpdate, DateTime newDate) async {
     try {
       await _pointsService.updatePoint(pointToUpdate, newDate);
     } catch (e, s) {
@@ -190,7 +190,7 @@ class HomePageVM extends ChangeNotifier {
 
     // if we update screen, hour value need to be updated even if there was no point change
     if (sessionDate == _today) {
-      var rules = await _configsService.getHourValuePolitics();
+      var rules = await _configsService.getHourValueRules();
       var hourValueBaseFromConfigs = await _configsService.getHourValueBase();
       // get value in use
       _hourValue = PointsHelper.getHourValueInUseFromRules(

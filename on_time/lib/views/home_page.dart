@@ -24,7 +24,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
-  List<Ponto>? _lastPointsShown;
+  List<Point>? _lastPointsShown;
   final _tutorialKeys = HomeTutorialKeys();
   final _tutorialPoints = [homeTutorialExamplePoint()];
   bool _tutorialStarted = false;
@@ -50,7 +50,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   // new list of points -> animates list to last position
-  void _scrollToLastPointOnChange(List<Ponto> points) {
+  void _scrollToLastPointOnChange(List<Point> points) {
     if (identical(points, _lastPointsShown)) return;
     _lastPointsShown = points;
 
@@ -81,12 +81,12 @@ class _HomePageState extends State<HomePage> {
     if (date != null) await vm.addPoint(date);
   }
 
-  Future<void> _updatePoint(HomePageVM vm, Ponto point) async {
+  Future<void> _updatePoint(HomePageVM vm, Point point) async {
     final date = await _showPointModal(point.date, isUpdate: true);
     if (date != null) await vm.updatePoint(point, date);
   }
 
-  Future<void> _deletePoint(HomePageVM vm, Ponto point) async {
+  Future<void> _deletePoint(HomePageVM vm, Point point) async {
     final confirmed = await DialogPopup.show(
       context,
       title: Labels.delete.tr(),
@@ -210,12 +210,12 @@ class _HomePageState extends State<HomePage> {
                             controller: _scrollController,
                             itemCount: points.length,
                             itemBuilder: (context, index) {
-                              final ponto = points[index];
+                              final point = points[index];
 
-                              final bool showText = ponto.getIn && index > 0;
+                              final bool showText = point.getIn && index > 0;
                               final String textToShow =
                                   showText
-                                      ? (ponto.sessionId !=
+                                      ? (point.sessionId !=
                                               points[index - 1].sessionId
                                           ? Labels.workBegins.tr()
                                           : Labels.pause.tr())
@@ -242,7 +242,7 @@ class _HomePageState extends State<HomePage> {
                                     key:
                                         isTutorial
                                             ? _tutorialKeys.listItem
-                                            : ValueKey(ponto.id),
+                                            : ValueKey(point.id),
                                     endActionPane: ActionPane(
                                       motion: const DrawerMotion(),
                                       extentRatio: 0.4,
@@ -253,7 +253,7 @@ class _HomePageState extends State<HomePage> {
                                                   ? _tutorialKeys.pointEdit
                                                   : null,
                                           onPressed:
-                                              (_) => _updatePoint(vm, ponto),
+                                              (_) => _updatePoint(vm, point),
                                           backgroundColor:
                                               context.colors.editPointButton,
                                           foregroundColor: AppColors.editButton,
@@ -268,7 +268,7 @@ class _HomePageState extends State<HomePage> {
                                                   ? _tutorialKeys.pointDelete
                                                   : null,
                                           onPressed:
-                                              (_) => _deletePoint(vm, ponto),
+                                              (_) => _deletePoint(vm, point),
                                           backgroundColor:
                                               context.colors.deletePointButton,
                                           foregroundColor:
@@ -285,9 +285,9 @@ class _HomePageState extends State<HomePage> {
                                           isTutorial
                                               ? _tutorialKeys.listItemContent
                                               : ValueKey(
-                                                'activity_card_${ponto.id}',
+                                                'activity_card_${point.id}',
                                               ),
-                                      ponto: ponto,
+                                      point: point,
                                       index: index,
                                     ),
                                   ),

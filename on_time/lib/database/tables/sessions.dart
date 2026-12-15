@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
-class Session extends Table {
+// totals of each work session (calculated from its points)
+@DataClassName('Session')
+class Sessions extends Table {
   TextColumn get sessionId => text().unique()();
   DateTimeColumn get day => dateTime()();
   IntColumn get minutesWorked => integer()();

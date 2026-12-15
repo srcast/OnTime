@@ -47,7 +47,7 @@ class Labels {
   static const bannerAdError = 'banner_ad_error';
 }
 
-class HourValueRules {
+class HourValueRuleLabels {
   static const dayWeekRule = 'day_week_rule';
   static const valueAfterXHoursRule = 'value_after_x_hours_rule';
   static const valueAfterXScheduleRule = 'value_after_x_schedule_rule';

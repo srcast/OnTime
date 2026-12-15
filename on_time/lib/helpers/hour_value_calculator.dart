@@ -44,7 +44,7 @@ class HourValueCalculator {
   final List<AfterHoursWorkedRule> _hoursRules;
 
   // profit of the closed periods of work (an open check-in is not counted yet)
-  double profit(List<Ponto> points) {
+  double profit(List<Point> points) {
     final intervals = _intervals(points);
     if (intervals.isEmpty) return 0;
 
@@ -76,7 +76,7 @@ class HourValueCalculator {
   }
 
   // hour value at the moment: now if the session is open (or has no points), else when it ended
-  double valueInUse(List<Ponto> points, DateTime now) {
+  double valueInUse(List<Point> points, DateTime now) {
     final sorted = _sorted(points);
     final isOpen = sorted.length.isOdd;
     final at = sorted.isEmpty || isOpen ? now : sorted.last.date;
@@ -115,7 +115,7 @@ class HourValueCalculator {
       _timeRules.any((r) => r.start.isBefore(end));
 
   static List<({DateTime start, DateTime end})> _intervals(
-    List<Ponto> points, {
+    List<Point> points, {
     DateTime? openUntil,
   }) {
     final sorted = _sorted(points);
@@ -133,7 +133,7 @@ class HourValueCalculator {
     return intervals;
   }
 
-  static List<Ponto> _sorted(List<Ponto> points) =>
+  static List<Point> _sorted(List<Point> points) =>
       [...points]..sort((a, b) => a.date.compareTo(b.date));
 
   static T? _firstById<T extends HourValueRule>(Iterable<T> rules) {

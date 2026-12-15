@@ -30,11 +30,11 @@ void main() {
     await db.close();
   });
 
-  HourValuePoliticsCompanion dayRule(double value) =>
-      HourValuePoliticsCompanion.insert(
-        ruleDescription: HourValueRules.dayWeekRule,
+  HourValueRulesCompanion dayRule(double value) =>
+      HourValueRulesCompanion.insert(
+        ruleDescription: HourValueRuleLabels.dayWeekRule,
         hourValue: Value(value),
-        dayOffWeek: Value('sunday'),
+        dayOfWeek: Value('sunday'),
       );
 
   group('ViewModel do valor/hora', () {
@@ -78,7 +78,7 @@ void main() {
 
       await vm.deleteRule(vm.rules.first);
       expect(vm.rules, isEmpty);
-      expect(await configsService.getHourValuePolitics(), isEmpty);
+      expect(await configsService.getHourValueRules(), isEmpty);
     });
   });
 
@@ -116,7 +116,7 @@ void main() {
     }
 
     final page = find.byType(DefineHourValueConfigPage);
-    final dialogMessage = find.text(HourValueRules.unsavedChangesMsg);
+    final dialogMessage = find.text(HourValueRuleLabels.unsavedChangesMsg);
 
     testWidgets('Sem alteracoes sai sem perguntar', (tester) async {
       await openPage(tester);

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/legacy_schema.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/services/configs_service.dart';
@@ -61,11 +62,7 @@ void main() {
               language: Value('portuguese'),
             ),
           );
-      // v2 schema had no currency_code
-      await db.customStatement(
-        'ALTER TABLE configurations DROP COLUMN currency_code',
-      );
-      await db.customStatement('PRAGMA user_version = 2');
+      await toLegacySchema(db, version: 2);
       await db.close();
 
       // reopen -> upgrade runs

@@ -3,7 +3,7 @@ import 'package:on_time/helpers/hour_value_calculator.dart';
 import 'package:on_time/models/hour_value_rule.dart';
 
 class PointsHelper {
-  static int getMinutesWorkedSession(List<Ponto> points) {
+  static int getMinutesWorkedSession(List<Point> points) {
     if (points.isEmpty) return 0;
 
     int lastPoint = points.length % 2 == 0 ? points.length : points.length - 1;
@@ -21,8 +21,8 @@ class PointsHelper {
   static double getSessionProfit(
     DateTime sessionDate,
     double valueHourBase,
-    List<Ponto> sessionPoints,
-    List<HourValuePolitic> rules,
+    List<Point> sessionPoints,
+    List<HourValueRuleRow> rules,
   ) {
     return HourValueCalculator(
       sessionDate: sessionDate,
@@ -34,8 +34,8 @@ class PointsHelper {
   static double getHourValueInUseFromRules(
     DateTime currentDate,
     DateTime sessionDate,
-    List<Ponto> sessionPoints,
-    List<HourValuePolitic> rules,
+    List<Point> sessionPoints,
+    List<HourValueRuleRow> rules,
     double hourValueBase,
   ) {
     return HourValueCalculator(

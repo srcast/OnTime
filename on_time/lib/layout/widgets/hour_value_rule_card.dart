@@ -6,12 +6,12 @@ import 'package:on_time/utils/colors.dart';
 import 'package:on_time/utils/labels.dart';
 
 class HourValueRuleCard extends StatelessWidget {
-  final Ponto ponto;
+  final Point point;
   final int index;
 
   const HourValueRuleCard({
     super.key,
-    required this.ponto,
+    required this.point,
     required this.index,
   });
 
@@ -32,7 +32,7 @@ class HourValueRuleCard extends StatelessWidget {
             ),
             title: Text(getIn ? Labels.getIn.tr() : Labels.getOut.tr()),
             trailing: Text(
-              DatesHelper.getTimeFromDate(ponto.date),
+              DatesHelper.getTimeFromDate(point.date),
               style: TextStyle(fontSize: 14),
             ),
           ),

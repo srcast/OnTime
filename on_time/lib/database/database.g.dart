@@ -3,11 +3,11 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $PontosTable extends Pontos with TableInfo<$PontosTable, Ponto> {
+class $PointsTable extends Points with TableInfo<$PointsTable, Point> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PontosTable(this.attachedDatabase, [this._alias]);
+  $PointsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -59,10 +59,10 @@ class $PontosTable extends Pontos with TableInfo<$PontosTable, Ponto> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'pontos';
+  static const String $name = 'points';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Ponto> instance, {
+    Insertable<Point> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -100,9 +100,9 @@ class $PontosTable extends Pontos with TableInfo<$PontosTable, Ponto> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Ponto map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Point map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Ponto(
+    return Point(
       id:
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
@@ -127,17 +127,17 @@ class $PontosTable extends Pontos with TableInfo<$PontosTable, Ponto> {
   }
 
   @override
-  $PontosTable createAlias(String alias) {
-    return $PontosTable(attachedDatabase, alias);
+  $PointsTable createAlias(String alias) {
+    return $PointsTable(attachedDatabase, alias);
   }
 }
 
-class Ponto extends DataClass implements Insertable<Ponto> {
+class Point extends DataClass implements Insertable<Point> {
   final int id;
   final DateTime date;
   final String sessionId;
   final bool getIn;
-  const Ponto({
+  const Point({
     required this.id,
     required this.date,
     required this.sessionId,
@@ -153,8 +153,8 @@ class Ponto extends DataClass implements Insertable<Ponto> {
     return map;
   }
 
-  PontosCompanion toCompanion(bool nullToAbsent) {
-    return PontosCompanion(
+  PointsCompanion toCompanion(bool nullToAbsent) {
+    return PointsCompanion(
       id: Value(id),
       date: Value(date),
       sessionId: Value(sessionId),
@@ -162,12 +162,12 @@ class Ponto extends DataClass implements Insertable<Ponto> {
     );
   }
 
-  factory Ponto.fromJson(
+  factory Point.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Ponto(
+    return Point(
       id: serializer.fromJson<int>(json['id']),
       date: serializer.fromJson<DateTime>(json['date']),
       sessionId: serializer.fromJson<String>(json['sessionId']),
@@ -185,15 +185,15 @@ class Ponto extends DataClass implements Insertable<Ponto> {
     };
   }
 
-  Ponto copyWith({int? id, DateTime? date, String? sessionId, bool? getIn}) =>
-      Ponto(
+  Point copyWith({int? id, DateTime? date, String? sessionId, bool? getIn}) =>
+      Point(
         id: id ?? this.id,
         date: date ?? this.date,
         sessionId: sessionId ?? this.sessionId,
         getIn: getIn ?? this.getIn,
       );
-  Ponto copyWithCompanion(PontosCompanion data) {
-    return Ponto(
+  Point copyWithCompanion(PointsCompanion data) {
+    return Point(
       id: data.id.present ? data.id.value : this.id,
       date: data.date.present ? data.date.value : this.date,
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
@@ -203,7 +203,7 @@ class Ponto extends DataClass implements Insertable<Ponto> {
 
   @override
   String toString() {
-    return (StringBuffer('Ponto(')
+    return (StringBuffer('Point(')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('sessionId: $sessionId, ')
@@ -217,25 +217,25 @@ class Ponto extends DataClass implements Insertable<Ponto> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Ponto &&
+      (other is Point &&
           other.id == this.id &&
           other.date == this.date &&
           other.sessionId == this.sessionId &&
           other.getIn == this.getIn);
 }
 
-class PontosCompanion extends UpdateCompanion<Ponto> {
+class PointsCompanion extends UpdateCompanion<Point> {
   final Value<int> id;
   final Value<DateTime> date;
   final Value<String> sessionId;
   final Value<bool> getIn;
-  const PontosCompanion({
+  const PointsCompanion({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.getIn = const Value.absent(),
   });
-  PontosCompanion.insert({
+  PointsCompanion.insert({
     this.id = const Value.absent(),
     required DateTime date,
     required String sessionId,
@@ -243,7 +243,7 @@ class PontosCompanion extends UpdateCompanion<Ponto> {
   }) : date = Value(date),
        sessionId = Value(sessionId),
        getIn = Value(getIn);
-  static Insertable<Ponto> custom({
+  static Insertable<Point> custom({
     Expression<int>? id,
     Expression<DateTime>? date,
     Expression<String>? sessionId,
@@ -257,13 +257,13 @@ class PontosCompanion extends UpdateCompanion<Ponto> {
     });
   }
 
-  PontosCompanion copyWith({
+  PointsCompanion copyWith({
     Value<int>? id,
     Value<DateTime>? date,
     Value<String>? sessionId,
     Value<bool>? getIn,
   }) {
-    return PontosCompanion(
+    return PointsCompanion(
       id: id ?? this.id,
       date: date ?? this.date,
       sessionId: sessionId ?? this.sessionId,
@@ -291,7 +291,7 @@ class PontosCompanion extends UpdateCompanion<Ponto> {
 
   @override
   String toString() {
-    return (StringBuffer('PontosCompanion(')
+    return (StringBuffer('PointsCompanion(')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('sessionId: $sessionId, ')
@@ -301,11 +301,11 @@ class PontosCompanion extends UpdateCompanion<Ponto> {
   }
 }
 
-class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
+class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $SessionTable(this.attachedDatabase, [this._alias]);
+  $SessionsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _sessionIdMeta = const VerificationMeta(
     'sessionId',
   );
@@ -382,10 +382,10 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'session';
+  static const String $name = 'sessions';
   @override
   VerificationContext validateIntegrity(
-    Insertable<SessionData> instance, {
+    Insertable<Session> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -441,9 +441,9 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
   @override
   Set<GeneratedColumn> get $primaryKey => const {};
   @override
-  SessionData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Session map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return SessionData(
+    return Session(
       sessionId:
           attachedDatabase.typeMapping.read(
             DriftSqlType.string,
@@ -477,19 +477,19 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
   }
 
   @override
-  $SessionTable createAlias(String alias) {
-    return $SessionTable(attachedDatabase, alias);
+  $SessionsTable createAlias(String alias) {
+    return $SessionsTable(attachedDatabase, alias);
   }
 }
 
-class SessionData extends DataClass implements Insertable<SessionData> {
+class Session extends DataClass implements Insertable<Session> {
   final String sessionId;
   final DateTime day;
   final int minutesWorked;
   final double hourValue;
   final double profit;
   final String? workId;
-  const SessionData({
+  const Session({
     required this.sessionId,
     required this.day,
     required this.minutesWorked,
@@ -511,8 +511,8 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     return map;
   }
 
-  SessionCompanion toCompanion(bool nullToAbsent) {
-    return SessionCompanion(
+  SessionsCompanion toCompanion(bool nullToAbsent) {
+    return SessionsCompanion(
       sessionId: Value(sessionId),
       day: Value(day),
       minutesWorked: Value(minutesWorked),
@@ -523,12 +523,12 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     );
   }
 
-  factory SessionData.fromJson(
+  factory Session.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return SessionData(
+    return Session(
       sessionId: serializer.fromJson<String>(json['sessionId']),
       day: serializer.fromJson<DateTime>(json['day']),
       minutesWorked: serializer.fromJson<int>(json['minutesWorked']),
@@ -550,14 +550,14 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     };
   }
 
-  SessionData copyWith({
+  Session copyWith({
     String? sessionId,
     DateTime? day,
     int? minutesWorked,
     double? hourValue,
     double? profit,
     Value<String?> workId = const Value.absent(),
-  }) => SessionData(
+  }) => Session(
     sessionId: sessionId ?? this.sessionId,
     day: day ?? this.day,
     minutesWorked: minutesWorked ?? this.minutesWorked,
@@ -565,8 +565,8 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     profit: profit ?? this.profit,
     workId: workId.present ? workId.value : this.workId,
   );
-  SessionData copyWithCompanion(SessionCompanion data) {
-    return SessionData(
+  Session copyWithCompanion(SessionsCompanion data) {
+    return Session(
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
       day: data.day.present ? data.day.value : this.day,
       minutesWorked:
@@ -581,7 +581,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
 
   @override
   String toString() {
-    return (StringBuffer('SessionData(')
+    return (StringBuffer('Session(')
           ..write('sessionId: $sessionId, ')
           ..write('day: $day, ')
           ..write('minutesWorked: $minutesWorked, ')
@@ -598,7 +598,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is SessionData &&
+      (other is Session &&
           other.sessionId == this.sessionId &&
           other.day == this.day &&
           other.minutesWorked == this.minutesWorked &&
@@ -607,7 +607,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
           other.workId == this.workId);
 }
 
-class SessionCompanion extends UpdateCompanion<SessionData> {
+class SessionsCompanion extends UpdateCompanion<Session> {
   final Value<String> sessionId;
   final Value<DateTime> day;
   final Value<int> minutesWorked;
@@ -615,7 +615,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
   final Value<double> profit;
   final Value<String?> workId;
   final Value<int> rowid;
-  const SessionCompanion({
+  const SessionsCompanion({
     this.sessionId = const Value.absent(),
     this.day = const Value.absent(),
     this.minutesWorked = const Value.absent(),
@@ -624,7 +624,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     this.workId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  SessionCompanion.insert({
+  SessionsCompanion.insert({
     required String sessionId,
     required DateTime day,
     required int minutesWorked,
@@ -635,7 +635,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
   }) : sessionId = Value(sessionId),
        day = Value(day),
        minutesWorked = Value(minutesWorked);
-  static Insertable<SessionData> custom({
+  static Insertable<Session> custom({
     Expression<String>? sessionId,
     Expression<DateTime>? day,
     Expression<int>? minutesWorked,
@@ -655,7 +655,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     });
   }
 
-  SessionCompanion copyWith({
+  SessionsCompanion copyWith({
     Value<String>? sessionId,
     Value<DateTime>? day,
     Value<int>? minutesWorked,
@@ -664,7 +664,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     Value<String?>? workId,
     Value<int>? rowid,
   }) {
-    return SessionCompanion(
+    return SessionsCompanion(
       sessionId: sessionId ?? this.sessionId,
       day: day ?? this.day,
       minutesWorked: minutesWorked ?? this.minutesWorked,
@@ -704,7 +704,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
 
   @override
   String toString() {
-    return (StringBuffer('SessionCompanion(')
+    return (StringBuffer('SessionsCompanion(')
           ..write('sessionId: $sessionId, ')
           ..write('day: $day, ')
           ..write('minutesWorked: $minutesWorked, ')
@@ -1204,12 +1204,12 @@ class ConfigurationsCompanion extends UpdateCompanion<Configuration> {
   }
 }
 
-class $HourValuePoliticsTable extends HourValuePolitics
-    with TableInfo<$HourValuePoliticsTable, HourValuePolitic> {
+class $HourValueRulesTable extends HourValueRules
+    with TableInfo<$HourValueRulesTable, HourValueRuleRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $HourValuePoliticsTable(this.attachedDatabase, [this._alias]);
+  $HourValueRulesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -1245,12 +1245,12 @@ class $HourValuePoliticsTable extends HourValuePolitics
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _dayOffWeekMeta = const VerificationMeta(
-    'dayOffWeek',
+  static const VerificationMeta _dayOfWeekMeta = const VerificationMeta(
+    'dayOfWeek',
   );
   @override
-  late final GeneratedColumn<String> dayOffWeek = GeneratedColumn<String>(
-    'day_off_week',
+  late final GeneratedColumn<String> dayOfWeek = GeneratedColumn<String>(
+    'day_of_week',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -1294,7 +1294,7 @@ class $HourValuePoliticsTable extends HourValuePolitics
     id,
     ruleDescription,
     hourValue,
-    dayOffWeek,
+    dayOfWeek,
     afterMinutesWorked,
     afterSchedule,
     workStartAt,
@@ -1303,10 +1303,10 @@ class $HourValuePoliticsTable extends HourValuePolitics
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'hour_value_politics';
+  static const String $name = 'hour_value_rules';
   @override
   VerificationContext validateIntegrity(
-    Insertable<HourValuePolitic> instance, {
+    Insertable<HourValueRuleRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1331,13 +1331,10 @@ class $HourValuePoliticsTable extends HourValuePolitics
         hourValue.isAcceptableOrUnknown(data['hour_value']!, _hourValueMeta),
       );
     }
-    if (data.containsKey('day_off_week')) {
+    if (data.containsKey('day_of_week')) {
       context.handle(
-        _dayOffWeekMeta,
-        dayOffWeek.isAcceptableOrUnknown(
-          data['day_off_week']!,
-          _dayOffWeekMeta,
-        ),
+        _dayOfWeekMeta,
+        dayOfWeek.isAcceptableOrUnknown(data['day_of_week']!, _dayOfWeekMeta),
       );
     }
     if (data.containsKey('after_minutes_worked')) {
@@ -1373,9 +1370,9 @@ class $HourValuePoliticsTable extends HourValuePolitics
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  HourValuePolitic map(Map<String, dynamic> data, {String? tablePrefix}) {
+  HourValueRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return HourValuePolitic(
+    return HourValueRuleRow(
       id:
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
@@ -1390,9 +1387,9 @@ class $HourValuePoliticsTable extends HourValuePolitics
         DriftSqlType.double,
         data['${effectivePrefix}hour_value'],
       ),
-      dayOffWeek: attachedDatabase.typeMapping.read(
+      dayOfWeek: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}day_off_week'],
+        data['${effectivePrefix}day_of_week'],
       ),
       afterMinutesWorked: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -1410,25 +1407,25 @@ class $HourValuePoliticsTable extends HourValuePolitics
   }
 
   @override
-  $HourValuePoliticsTable createAlias(String alias) {
-    return $HourValuePoliticsTable(attachedDatabase, alias);
+  $HourValueRulesTable createAlias(String alias) {
+    return $HourValueRulesTable(attachedDatabase, alias);
   }
 }
 
-class HourValuePolitic extends DataClass
-    implements Insertable<HourValuePolitic> {
+class HourValueRuleRow extends DataClass
+    implements Insertable<HourValueRuleRow> {
   final int id;
   final String ruleDescription;
   final double? hourValue;
-  final String? dayOffWeek;
+  final String? dayOfWeek;
   final int? afterMinutesWorked;
   final DateTime? afterSchedule;
   final DateTime? workStartAt;
-  const HourValuePolitic({
+  const HourValueRuleRow({
     required this.id,
     required this.ruleDescription,
     this.hourValue,
-    this.dayOffWeek,
+    this.dayOfWeek,
     this.afterMinutesWorked,
     this.afterSchedule,
     this.workStartAt,
@@ -1441,8 +1438,8 @@ class HourValuePolitic extends DataClass
     if (!nullToAbsent || hourValue != null) {
       map['hour_value'] = Variable<double>(hourValue);
     }
-    if (!nullToAbsent || dayOffWeek != null) {
-      map['day_off_week'] = Variable<String>(dayOffWeek);
+    if (!nullToAbsent || dayOfWeek != null) {
+      map['day_of_week'] = Variable<String>(dayOfWeek);
     }
     if (!nullToAbsent || afterMinutesWorked != null) {
       map['after_minutes_worked'] = Variable<int>(afterMinutesWorked);
@@ -1456,18 +1453,18 @@ class HourValuePolitic extends DataClass
     return map;
   }
 
-  HourValuePoliticsCompanion toCompanion(bool nullToAbsent) {
-    return HourValuePoliticsCompanion(
+  HourValueRulesCompanion toCompanion(bool nullToAbsent) {
+    return HourValueRulesCompanion(
       id: Value(id),
       ruleDescription: Value(ruleDescription),
       hourValue:
           hourValue == null && nullToAbsent
               ? const Value.absent()
               : Value(hourValue),
-      dayOffWeek:
-          dayOffWeek == null && nullToAbsent
+      dayOfWeek:
+          dayOfWeek == null && nullToAbsent
               ? const Value.absent()
-              : Value(dayOffWeek),
+              : Value(dayOfWeek),
       afterMinutesWorked:
           afterMinutesWorked == null && nullToAbsent
               ? const Value.absent()
@@ -1483,16 +1480,16 @@ class HourValuePolitic extends DataClass
     );
   }
 
-  factory HourValuePolitic.fromJson(
+  factory HourValueRuleRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return HourValuePolitic(
+    return HourValueRuleRow(
       id: serializer.fromJson<int>(json['id']),
       ruleDescription: serializer.fromJson<String>(json['ruleDescription']),
       hourValue: serializer.fromJson<double?>(json['hourValue']),
-      dayOffWeek: serializer.fromJson<String?>(json['dayOffWeek']),
+      dayOfWeek: serializer.fromJson<String?>(json['dayOfWeek']),
       afterMinutesWorked: serializer.fromJson<int?>(json['afterMinutesWorked']),
       afterSchedule: serializer.fromJson<DateTime?>(json['afterSchedule']),
       workStartAt: serializer.fromJson<DateTime?>(json['workStartAt']),
@@ -1505,26 +1502,26 @@ class HourValuePolitic extends DataClass
       'id': serializer.toJson<int>(id),
       'ruleDescription': serializer.toJson<String>(ruleDescription),
       'hourValue': serializer.toJson<double?>(hourValue),
-      'dayOffWeek': serializer.toJson<String?>(dayOffWeek),
+      'dayOfWeek': serializer.toJson<String?>(dayOfWeek),
       'afterMinutesWorked': serializer.toJson<int?>(afterMinutesWorked),
       'afterSchedule': serializer.toJson<DateTime?>(afterSchedule),
       'workStartAt': serializer.toJson<DateTime?>(workStartAt),
     };
   }
 
-  HourValuePolitic copyWith({
+  HourValueRuleRow copyWith({
     int? id,
     String? ruleDescription,
     Value<double?> hourValue = const Value.absent(),
-    Value<String?> dayOffWeek = const Value.absent(),
+    Value<String?> dayOfWeek = const Value.absent(),
     Value<int?> afterMinutesWorked = const Value.absent(),
     Value<DateTime?> afterSchedule = const Value.absent(),
     Value<DateTime?> workStartAt = const Value.absent(),
-  }) => HourValuePolitic(
+  }) => HourValueRuleRow(
     id: id ?? this.id,
     ruleDescription: ruleDescription ?? this.ruleDescription,
     hourValue: hourValue.present ? hourValue.value : this.hourValue,
-    dayOffWeek: dayOffWeek.present ? dayOffWeek.value : this.dayOffWeek,
+    dayOfWeek: dayOfWeek.present ? dayOfWeek.value : this.dayOfWeek,
     afterMinutesWorked:
         afterMinutesWorked.present
             ? afterMinutesWorked.value
@@ -1533,16 +1530,15 @@ class HourValuePolitic extends DataClass
         afterSchedule.present ? afterSchedule.value : this.afterSchedule,
     workStartAt: workStartAt.present ? workStartAt.value : this.workStartAt,
   );
-  HourValuePolitic copyWithCompanion(HourValuePoliticsCompanion data) {
-    return HourValuePolitic(
+  HourValueRuleRow copyWithCompanion(HourValueRulesCompanion data) {
+    return HourValueRuleRow(
       id: data.id.present ? data.id.value : this.id,
       ruleDescription:
           data.ruleDescription.present
               ? data.ruleDescription.value
               : this.ruleDescription,
       hourValue: data.hourValue.present ? data.hourValue.value : this.hourValue,
-      dayOffWeek:
-          data.dayOffWeek.present ? data.dayOffWeek.value : this.dayOffWeek,
+      dayOfWeek: data.dayOfWeek.present ? data.dayOfWeek.value : this.dayOfWeek,
       afterMinutesWorked:
           data.afterMinutesWorked.present
               ? data.afterMinutesWorked.value
@@ -1558,11 +1554,11 @@ class HourValuePolitic extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('HourValuePolitic(')
+    return (StringBuffer('HourValueRuleRow(')
           ..write('id: $id, ')
           ..write('ruleDescription: $ruleDescription, ')
           ..write('hourValue: $hourValue, ')
-          ..write('dayOffWeek: $dayOffWeek, ')
+          ..write('dayOfWeek: $dayOfWeek, ')
           ..write('afterMinutesWorked: $afterMinutesWorked, ')
           ..write('afterSchedule: $afterSchedule, ')
           ..write('workStartAt: $workStartAt')
@@ -1575,7 +1571,7 @@ class HourValuePolitic extends DataClass
     id,
     ruleDescription,
     hourValue,
-    dayOffWeek,
+    dayOfWeek,
     afterMinutesWorked,
     afterSchedule,
     workStartAt,
@@ -1583,47 +1579,47 @@ class HourValuePolitic extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is HourValuePolitic &&
+      (other is HourValueRuleRow &&
           other.id == this.id &&
           other.ruleDescription == this.ruleDescription &&
           other.hourValue == this.hourValue &&
-          other.dayOffWeek == this.dayOffWeek &&
+          other.dayOfWeek == this.dayOfWeek &&
           other.afterMinutesWorked == this.afterMinutesWorked &&
           other.afterSchedule == this.afterSchedule &&
           other.workStartAt == this.workStartAt);
 }
 
-class HourValuePoliticsCompanion extends UpdateCompanion<HourValuePolitic> {
+class HourValueRulesCompanion extends UpdateCompanion<HourValueRuleRow> {
   final Value<int> id;
   final Value<String> ruleDescription;
   final Value<double?> hourValue;
-  final Value<String?> dayOffWeek;
+  final Value<String?> dayOfWeek;
   final Value<int?> afterMinutesWorked;
   final Value<DateTime?> afterSchedule;
   final Value<DateTime?> workStartAt;
-  const HourValuePoliticsCompanion({
+  const HourValueRulesCompanion({
     this.id = const Value.absent(),
     this.ruleDescription = const Value.absent(),
     this.hourValue = const Value.absent(),
-    this.dayOffWeek = const Value.absent(),
+    this.dayOfWeek = const Value.absent(),
     this.afterMinutesWorked = const Value.absent(),
     this.afterSchedule = const Value.absent(),
     this.workStartAt = const Value.absent(),
   });
-  HourValuePoliticsCompanion.insert({
+  HourValueRulesCompanion.insert({
     this.id = const Value.absent(),
     required String ruleDescription,
     this.hourValue = const Value.absent(),
-    this.dayOffWeek = const Value.absent(),
+    this.dayOfWeek = const Value.absent(),
     this.afterMinutesWorked = const Value.absent(),
     this.afterSchedule = const Value.absent(),
     this.workStartAt = const Value.absent(),
   }) : ruleDescription = Value(ruleDescription);
-  static Insertable<HourValuePolitic> custom({
+  static Insertable<HourValueRuleRow> custom({
     Expression<int>? id,
     Expression<String>? ruleDescription,
     Expression<double>? hourValue,
-    Expression<String>? dayOffWeek,
+    Expression<String>? dayOfWeek,
     Expression<int>? afterMinutesWorked,
     Expression<DateTime>? afterSchedule,
     Expression<DateTime>? workStartAt,
@@ -1632,7 +1628,7 @@ class HourValuePoliticsCompanion extends UpdateCompanion<HourValuePolitic> {
       if (id != null) 'id': id,
       if (ruleDescription != null) 'rule_description': ruleDescription,
       if (hourValue != null) 'hour_value': hourValue,
-      if (dayOffWeek != null) 'day_off_week': dayOffWeek,
+      if (dayOfWeek != null) 'day_of_week': dayOfWeek,
       if (afterMinutesWorked != null)
         'after_minutes_worked': afterMinutesWorked,
       if (afterSchedule != null) 'after_schedule': afterSchedule,
@@ -1640,20 +1636,20 @@ class HourValuePoliticsCompanion extends UpdateCompanion<HourValuePolitic> {
     });
   }
 
-  HourValuePoliticsCompanion copyWith({
+  HourValueRulesCompanion copyWith({
     Value<int>? id,
     Value<String>? ruleDescription,
     Value<double?>? hourValue,
-    Value<String?>? dayOffWeek,
+    Value<String?>? dayOfWeek,
     Value<int?>? afterMinutesWorked,
     Value<DateTime?>? afterSchedule,
     Value<DateTime?>? workStartAt,
   }) {
-    return HourValuePoliticsCompanion(
+    return HourValueRulesCompanion(
       id: id ?? this.id,
       ruleDescription: ruleDescription ?? this.ruleDescription,
       hourValue: hourValue ?? this.hourValue,
-      dayOffWeek: dayOffWeek ?? this.dayOffWeek,
+      dayOfWeek: dayOfWeek ?? this.dayOfWeek,
       afterMinutesWorked: afterMinutesWorked ?? this.afterMinutesWorked,
       afterSchedule: afterSchedule ?? this.afterSchedule,
       workStartAt: workStartAt ?? this.workStartAt,
@@ -1672,8 +1668,8 @@ class HourValuePoliticsCompanion extends UpdateCompanion<HourValuePolitic> {
     if (hourValue.present) {
       map['hour_value'] = Variable<double>(hourValue.value);
     }
-    if (dayOffWeek.present) {
-      map['day_off_week'] = Variable<String>(dayOffWeek.value);
+    if (dayOfWeek.present) {
+      map['day_of_week'] = Variable<String>(dayOfWeek.value);
     }
     if (afterMinutesWorked.present) {
       map['after_minutes_worked'] = Variable<int>(afterMinutesWorked.value);
@@ -1689,11 +1685,11 @@ class HourValuePoliticsCompanion extends UpdateCompanion<HourValuePolitic> {
 
   @override
   String toString() {
-    return (StringBuffer('HourValuePoliticsCompanion(')
+    return (StringBuffer('HourValueRulesCompanion(')
           ..write('id: $id, ')
           ..write('ruleDescription: $ruleDescription, ')
           ..write('hourValue: $hourValue, ')
-          ..write('dayOffWeek: $dayOffWeek, ')
+          ..write('dayOfWeek: $dayOfWeek, ')
           ..write('afterMinutesWorked: $afterMinutesWorked, ')
           ..write('afterSchedule: $afterSchedule, ')
           ..write('workStartAt: $workStartAt')
@@ -1914,43 +1910,42 @@ class WorkCompanion extends UpdateCompanion<WorkData> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final $PontosTable pontos = $PontosTable(this);
-  late final $SessionTable session = $SessionTable(this);
+  late final $PointsTable points = $PointsTable(this);
+  late final $SessionsTable sessions = $SessionsTable(this);
   late final $ConfigurationsTable configurations = $ConfigurationsTable(this);
-  late final $HourValuePoliticsTable hourValuePolitics =
-      $HourValuePoliticsTable(this);
+  late final $HourValueRulesTable hourValueRules = $HourValueRulesTable(this);
   late final $WorkTable work = $WorkTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    pontos,
-    session,
+    points,
+    sessions,
     configurations,
-    hourValuePolitics,
+    hourValueRules,
     work,
   ];
 }
 
-typedef $$PontosTableCreateCompanionBuilder =
-    PontosCompanion Function({
+typedef $$PointsTableCreateCompanionBuilder =
+    PointsCompanion Function({
       Value<int> id,
       required DateTime date,
       required String sessionId,
       required bool getIn,
     });
-typedef $$PontosTableUpdateCompanionBuilder =
-    PontosCompanion Function({
+typedef $$PointsTableUpdateCompanionBuilder =
+    PointsCompanion Function({
       Value<int> id,
       Value<DateTime> date,
       Value<String> sessionId,
       Value<bool> getIn,
     });
 
-class $$PontosTableFilterComposer
-    extends Composer<_$AppDatabase, $PontosTable> {
-  $$PontosTableFilterComposer({
+class $$PointsTableFilterComposer
+    extends Composer<_$AppDatabase, $PointsTable> {
+  $$PointsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -1978,9 +1973,9 @@ class $$PontosTableFilterComposer
   );
 }
 
-class $$PontosTableOrderingComposer
-    extends Composer<_$AppDatabase, $PontosTable> {
-  $$PontosTableOrderingComposer({
+class $$PointsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PointsTable> {
+  $$PointsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2008,9 +2003,9 @@ class $$PontosTableOrderingComposer
   );
 }
 
-class $$PontosTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PontosTable> {
-  $$PontosTableAnnotationComposer({
+class $$PointsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PointsTable> {
+  $$PointsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2030,39 +2025,39 @@ class $$PontosTableAnnotationComposer
       $composableBuilder(column: $table.getIn, builder: (column) => column);
 }
 
-class $$PontosTableTableManager
+class $$PointsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $PontosTable,
-          Ponto,
-          $$PontosTableFilterComposer,
-          $$PontosTableOrderingComposer,
-          $$PontosTableAnnotationComposer,
-          $$PontosTableCreateCompanionBuilder,
-          $$PontosTableUpdateCompanionBuilder,
-          (Ponto, BaseReferences<_$AppDatabase, $PontosTable, Ponto>),
-          Ponto,
+          $PointsTable,
+          Point,
+          $$PointsTableFilterComposer,
+          $$PointsTableOrderingComposer,
+          $$PointsTableAnnotationComposer,
+          $$PointsTableCreateCompanionBuilder,
+          $$PointsTableUpdateCompanionBuilder,
+          (Point, BaseReferences<_$AppDatabase, $PointsTable, Point>),
+          Point,
           PrefetchHooks Function()
         > {
-  $$PontosTableTableManager(_$AppDatabase db, $PontosTable table)
+  $$PointsTableTableManager(_$AppDatabase db, $PointsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer:
-              () => $$PontosTableFilterComposer($db: db, $table: table),
+              () => $$PointsTableFilterComposer($db: db, $table: table),
           createOrderingComposer:
-              () => $$PontosTableOrderingComposer($db: db, $table: table),
+              () => $$PointsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer:
-              () => $$PontosTableAnnotationComposer($db: db, $table: table),
+              () => $$PointsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<DateTime> date = const Value.absent(),
                 Value<String> sessionId = const Value.absent(),
                 Value<bool> getIn = const Value.absent(),
-              }) => PontosCompanion(
+              }) => PointsCompanion(
                 id: id,
                 date: date,
                 sessionId: sessionId,
@@ -2074,7 +2069,7 @@ class $$PontosTableTableManager
                 required DateTime date,
                 required String sessionId,
                 required bool getIn,
-              }) => PontosCompanion.insert(
+              }) => PointsCompanion.insert(
                 id: id,
                 date: date,
                 sessionId: sessionId,
@@ -2095,22 +2090,22 @@ class $$PontosTableTableManager
       );
 }
 
-typedef $$PontosTableProcessedTableManager =
+typedef $$PointsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $PontosTable,
-      Ponto,
-      $$PontosTableFilterComposer,
-      $$PontosTableOrderingComposer,
-      $$PontosTableAnnotationComposer,
-      $$PontosTableCreateCompanionBuilder,
-      $$PontosTableUpdateCompanionBuilder,
-      (Ponto, BaseReferences<_$AppDatabase, $PontosTable, Ponto>),
-      Ponto,
+      $PointsTable,
+      Point,
+      $$PointsTableFilterComposer,
+      $$PointsTableOrderingComposer,
+      $$PointsTableAnnotationComposer,
+      $$PointsTableCreateCompanionBuilder,
+      $$PointsTableUpdateCompanionBuilder,
+      (Point, BaseReferences<_$AppDatabase, $PointsTable, Point>),
+      Point,
       PrefetchHooks Function()
     >;
-typedef $$SessionTableCreateCompanionBuilder =
-    SessionCompanion Function({
+typedef $$SessionsTableCreateCompanionBuilder =
+    SessionsCompanion Function({
       required String sessionId,
       required DateTime day,
       required int minutesWorked,
@@ -2119,8 +2114,8 @@ typedef $$SessionTableCreateCompanionBuilder =
       Value<String?> workId,
       Value<int> rowid,
     });
-typedef $$SessionTableUpdateCompanionBuilder =
-    SessionCompanion Function({
+typedef $$SessionsTableUpdateCompanionBuilder =
+    SessionsCompanion Function({
       Value<String> sessionId,
       Value<DateTime> day,
       Value<int> minutesWorked,
@@ -2130,9 +2125,9 @@ typedef $$SessionTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$SessionTableFilterComposer
-    extends Composer<_$AppDatabase, $SessionTable> {
-  $$SessionTableFilterComposer({
+class $$SessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SessionsTable> {
+  $$SessionsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2170,9 +2165,9 @@ class $$SessionTableFilterComposer
   );
 }
 
-class $$SessionTableOrderingComposer
-    extends Composer<_$AppDatabase, $SessionTable> {
-  $$SessionTableOrderingComposer({
+class $$SessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SessionsTable> {
+  $$SessionsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2210,9 +2205,9 @@ class $$SessionTableOrderingComposer
   );
 }
 
-class $$SessionTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SessionTable> {
-  $$SessionTableAnnotationComposer({
+class $$SessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SessionsTable> {
+  $$SessionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2240,35 +2235,32 @@ class $$SessionTableAnnotationComposer
       $composableBuilder(column: $table.workId, builder: (column) => column);
 }
 
-class $$SessionTableTableManager
+class $$SessionsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $SessionTable,
-          SessionData,
-          $$SessionTableFilterComposer,
-          $$SessionTableOrderingComposer,
-          $$SessionTableAnnotationComposer,
-          $$SessionTableCreateCompanionBuilder,
-          $$SessionTableUpdateCompanionBuilder,
-          (
-            SessionData,
-            BaseReferences<_$AppDatabase, $SessionTable, SessionData>,
-          ),
-          SessionData,
+          $SessionsTable,
+          Session,
+          $$SessionsTableFilterComposer,
+          $$SessionsTableOrderingComposer,
+          $$SessionsTableAnnotationComposer,
+          $$SessionsTableCreateCompanionBuilder,
+          $$SessionsTableUpdateCompanionBuilder,
+          (Session, BaseReferences<_$AppDatabase, $SessionsTable, Session>),
+          Session,
           PrefetchHooks Function()
         > {
-  $$SessionTableTableManager(_$AppDatabase db, $SessionTable table)
+  $$SessionsTableTableManager(_$AppDatabase db, $SessionsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer:
-              () => $$SessionTableFilterComposer($db: db, $table: table),
+              () => $$SessionsTableFilterComposer($db: db, $table: table),
           createOrderingComposer:
-              () => $$SessionTableOrderingComposer($db: db, $table: table),
+              () => $$SessionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer:
-              () => $$SessionTableAnnotationComposer($db: db, $table: table),
+              () => $$SessionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> sessionId = const Value.absent(),
@@ -2278,7 +2270,7 @@ class $$SessionTableTableManager
                 Value<double> profit = const Value.absent(),
                 Value<String?> workId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => SessionCompanion(
+              }) => SessionsCompanion(
                 sessionId: sessionId,
                 day: day,
                 minutesWorked: minutesWorked,
@@ -2296,7 +2288,7 @@ class $$SessionTableTableManager
                 Value<double> profit = const Value.absent(),
                 Value<String?> workId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => SessionCompanion.insert(
+              }) => SessionsCompanion.insert(
                 sessionId: sessionId,
                 day: day,
                 minutesWorked: minutesWorked,
@@ -2320,18 +2312,18 @@ class $$SessionTableTableManager
       );
 }
 
-typedef $$SessionTableProcessedTableManager =
+typedef $$SessionsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $SessionTable,
-      SessionData,
-      $$SessionTableFilterComposer,
-      $$SessionTableOrderingComposer,
-      $$SessionTableAnnotationComposer,
-      $$SessionTableCreateCompanionBuilder,
-      $$SessionTableUpdateCompanionBuilder,
-      (SessionData, BaseReferences<_$AppDatabase, $SessionTable, SessionData>),
-      SessionData,
+      $SessionsTable,
+      Session,
+      $$SessionsTableFilterComposer,
+      $$SessionsTableOrderingComposer,
+      $$SessionsTableAnnotationComposer,
+      $$SessionsTableCreateCompanionBuilder,
+      $$SessionsTableUpdateCompanionBuilder,
+      (Session, BaseReferences<_$AppDatabase, $SessionsTable, Session>),
+      Session,
       PrefetchHooks Function()
     >;
 typedef $$ConfigurationsTableCreateCompanionBuilder =
@@ -2585,30 +2577,30 @@ typedef $$ConfigurationsTableProcessedTableManager =
       Configuration,
       PrefetchHooks Function()
     >;
-typedef $$HourValuePoliticsTableCreateCompanionBuilder =
-    HourValuePoliticsCompanion Function({
+typedef $$HourValueRulesTableCreateCompanionBuilder =
+    HourValueRulesCompanion Function({
       Value<int> id,
       required String ruleDescription,
       Value<double?> hourValue,
-      Value<String?> dayOffWeek,
+      Value<String?> dayOfWeek,
       Value<int?> afterMinutesWorked,
       Value<DateTime?> afterSchedule,
       Value<DateTime?> workStartAt,
     });
-typedef $$HourValuePoliticsTableUpdateCompanionBuilder =
-    HourValuePoliticsCompanion Function({
+typedef $$HourValueRulesTableUpdateCompanionBuilder =
+    HourValueRulesCompanion Function({
       Value<int> id,
       Value<String> ruleDescription,
       Value<double?> hourValue,
-      Value<String?> dayOffWeek,
+      Value<String?> dayOfWeek,
       Value<int?> afterMinutesWorked,
       Value<DateTime?> afterSchedule,
       Value<DateTime?> workStartAt,
     });
 
-class $$HourValuePoliticsTableFilterComposer
-    extends Composer<_$AppDatabase, $HourValuePoliticsTable> {
-  $$HourValuePoliticsTableFilterComposer({
+class $$HourValueRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $HourValueRulesTable> {
+  $$HourValueRulesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2630,8 +2622,8 @@ class $$HourValuePoliticsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get dayOffWeek => $composableBuilder(
-    column: $table.dayOffWeek,
+  ColumnFilters<String> get dayOfWeek => $composableBuilder(
+    column: $table.dayOfWeek,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2651,9 +2643,9 @@ class $$HourValuePoliticsTableFilterComposer
   );
 }
 
-class $$HourValuePoliticsTableOrderingComposer
-    extends Composer<_$AppDatabase, $HourValuePoliticsTable> {
-  $$HourValuePoliticsTableOrderingComposer({
+class $$HourValueRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HourValueRulesTable> {
+  $$HourValueRulesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2675,8 +2667,8 @@ class $$HourValuePoliticsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get dayOffWeek => $composableBuilder(
-    column: $table.dayOffWeek,
+  ColumnOrderings<String> get dayOfWeek => $composableBuilder(
+    column: $table.dayOfWeek,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2696,9 +2688,9 @@ class $$HourValuePoliticsTableOrderingComposer
   );
 }
 
-class $$HourValuePoliticsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $HourValuePoliticsTable> {
-  $$HourValuePoliticsTableAnnotationComposer({
+class $$HourValueRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HourValueRulesTable> {
+  $$HourValueRulesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2716,10 +2708,8 @@ class $$HourValuePoliticsTableAnnotationComposer
   GeneratedColumn<double> get hourValue =>
       $composableBuilder(column: $table.hourValue, builder: (column) => column);
 
-  GeneratedColumn<String> get dayOffWeek => $composableBuilder(
-    column: $table.dayOffWeek,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get dayOfWeek =>
+      $composableBuilder(column: $table.dayOfWeek, builder: (column) => column);
 
   GeneratedColumn<int> get afterMinutesWorked => $composableBuilder(
     column: $table.afterMinutesWorked,
@@ -2737,47 +2727,42 @@ class $$HourValuePoliticsTableAnnotationComposer
   );
 }
 
-class $$HourValuePoliticsTableTableManager
+class $$HourValueRulesTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $HourValuePoliticsTable,
-          HourValuePolitic,
-          $$HourValuePoliticsTableFilterComposer,
-          $$HourValuePoliticsTableOrderingComposer,
-          $$HourValuePoliticsTableAnnotationComposer,
-          $$HourValuePoliticsTableCreateCompanionBuilder,
-          $$HourValuePoliticsTableUpdateCompanionBuilder,
+          $HourValueRulesTable,
+          HourValueRuleRow,
+          $$HourValueRulesTableFilterComposer,
+          $$HourValueRulesTableOrderingComposer,
+          $$HourValueRulesTableAnnotationComposer,
+          $$HourValueRulesTableCreateCompanionBuilder,
+          $$HourValueRulesTableUpdateCompanionBuilder,
           (
-            HourValuePolitic,
+            HourValueRuleRow,
             BaseReferences<
               _$AppDatabase,
-              $HourValuePoliticsTable,
-              HourValuePolitic
+              $HourValueRulesTable,
+              HourValueRuleRow
             >,
           ),
-          HourValuePolitic,
+          HourValueRuleRow,
           PrefetchHooks Function()
         > {
-  $$HourValuePoliticsTableTableManager(
+  $$HourValueRulesTableTableManager(
     _$AppDatabase db,
-    $HourValuePoliticsTable table,
+    $HourValueRulesTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer:
-              () => $$HourValuePoliticsTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
+              () => $$HourValueRulesTableFilterComposer($db: db, $table: table),
           createOrderingComposer:
-              () => $$HourValuePoliticsTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
+              () =>
+                  $$HourValueRulesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer:
-              () => $$HourValuePoliticsTableAnnotationComposer(
+              () => $$HourValueRulesTableAnnotationComposer(
                 $db: db,
                 $table: table,
               ),
@@ -2786,15 +2771,15 @@ class $$HourValuePoliticsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> ruleDescription = const Value.absent(),
                 Value<double?> hourValue = const Value.absent(),
-                Value<String?> dayOffWeek = const Value.absent(),
+                Value<String?> dayOfWeek = const Value.absent(),
                 Value<int?> afterMinutesWorked = const Value.absent(),
                 Value<DateTime?> afterSchedule = const Value.absent(),
                 Value<DateTime?> workStartAt = const Value.absent(),
-              }) => HourValuePoliticsCompanion(
+              }) => HourValueRulesCompanion(
                 id: id,
                 ruleDescription: ruleDescription,
                 hourValue: hourValue,
-                dayOffWeek: dayOffWeek,
+                dayOfWeek: dayOfWeek,
                 afterMinutesWorked: afterMinutesWorked,
                 afterSchedule: afterSchedule,
                 workStartAt: workStartAt,
@@ -2804,15 +2789,15 @@ class $$HourValuePoliticsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String ruleDescription,
                 Value<double?> hourValue = const Value.absent(),
-                Value<String?> dayOffWeek = const Value.absent(),
+                Value<String?> dayOfWeek = const Value.absent(),
                 Value<int?> afterMinutesWorked = const Value.absent(),
                 Value<DateTime?> afterSchedule = const Value.absent(),
                 Value<DateTime?> workStartAt = const Value.absent(),
-              }) => HourValuePoliticsCompanion.insert(
+              }) => HourValueRulesCompanion.insert(
                 id: id,
                 ruleDescription: ruleDescription,
                 hourValue: hourValue,
-                dayOffWeek: dayOffWeek,
+                dayOfWeek: dayOfWeek,
                 afterMinutesWorked: afterMinutesWorked,
                 afterSchedule: afterSchedule,
                 workStartAt: workStartAt,
@@ -2832,25 +2817,21 @@ class $$HourValuePoliticsTableTableManager
       );
 }
 
-typedef $$HourValuePoliticsTableProcessedTableManager =
+typedef $$HourValueRulesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $HourValuePoliticsTable,
-      HourValuePolitic,
-      $$HourValuePoliticsTableFilterComposer,
-      $$HourValuePoliticsTableOrderingComposer,
-      $$HourValuePoliticsTableAnnotationComposer,
-      $$HourValuePoliticsTableCreateCompanionBuilder,
-      $$HourValuePoliticsTableUpdateCompanionBuilder,
+      $HourValueRulesTable,
+      HourValueRuleRow,
+      $$HourValueRulesTableFilterComposer,
+      $$HourValueRulesTableOrderingComposer,
+      $$HourValueRulesTableAnnotationComposer,
+      $$HourValueRulesTableCreateCompanionBuilder,
+      $$HourValueRulesTableUpdateCompanionBuilder,
       (
-        HourValuePolitic,
-        BaseReferences<
-          _$AppDatabase,
-          $HourValuePoliticsTable,
-          HourValuePolitic
-        >,
+        HourValueRuleRow,
+        BaseReferences<_$AppDatabase, $HourValueRulesTable, HourValueRuleRow>,
       ),
-      HourValuePolitic,
+      HourValueRuleRow,
       PrefetchHooks Function()
     >;
 typedef $$WorkTableCreateCompanionBuilder =
@@ -2983,13 +2964,13 @@ typedef $$WorkTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$PontosTableTableManager get pontos =>
-      $$PontosTableTableManager(_db, _db.pontos);
-  $$SessionTableTableManager get session =>
-      $$SessionTableTableManager(_db, _db.session);
+  $$PointsTableTableManager get points =>
+      $$PointsTableTableManager(_db, _db.points);
+  $$SessionsTableTableManager get sessions =>
+      $$SessionsTableTableManager(_db, _db.sessions);
   $$ConfigurationsTableTableManager get configurations =>
       $$ConfigurationsTableTableManager(_db, _db.configurations);
-  $$HourValuePoliticsTableTableManager get hourValuePolitics =>
-      $$HourValuePoliticsTableTableManager(_db, _db.hourValuePolitics);
+  $$HourValueRulesTableTableManager get hourValueRules =>
+      $$HourValueRulesTableTableManager(_db, _db.hourValueRules);
   $$WorkTableTableManager get work => $$WorkTableTableManager(_db, _db.work);
 }

@@ -46,7 +46,7 @@ class AppRouter {
                 builder: (context, state) => ConfigurationsPage(),
                 routes: [
                   GoRoute(
-                    path: Routes.configDegineHourValuePage,
+                    path: Routes.configDefineHourValuePage,
                     builder: (context, state) => DefineHourValueConfigPage(),
                   ),
                   GoRoute(

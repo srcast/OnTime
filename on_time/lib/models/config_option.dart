@@ -18,7 +18,7 @@ final configs = [
   ConfigOption(
     label: Labels.configsListHourValue,
     icon: Icons.payments_outlined,
-    route: Routes.configDegineHourValuePage,
+    route: Routes.configDefineHourValuePage,
   ),
   ConfigOption(
     label: Labels.configurationsTab,

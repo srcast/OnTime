@@ -40,8 +40,8 @@ class ConfigConfigurationsPageVM extends ChangeNotifier {
       var configs = await _configsService.getConfigs();
 
       if (configs != null) {
-        _themeMode = GenericHelper.getAppThemefromString(configs.themeMode);
-        _language = GenericHelper.getALanguageOptfromString(configs.language);
+        _themeMode = GenericHelper.getAppThemeFromString(configs.themeMode);
+        _language = GenericHelper.getLanguageOptionFromString(configs.language);
       }
 
       _isLoaded = true;

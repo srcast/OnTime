@@ -23,8 +23,8 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<List<Ponto>> allPoints() =>
-      (db.select(db.pontos)..orderBy([(p) => OrderingTerm.asc(p.date)])).get();
+  Future<List<Point>> allPoints() =>
+      (db.select(db.points)..orderBy([(p) => OrderingTerm.asc(p.date)])).get();
 
   test('Registar pontos recalcula a sessao', () async {
     await service.insertPoint(
@@ -111,9 +111,9 @@ void main() {
   test('Erro no calculo desfaz tudo (rollback)', () async {
     // point with an invalid session id (not yyyyMMdd), saved without the service
     await db
-        .into(db.pontos)
+        .into(db.points)
         .insert(
-          PontosCompanion.insert(
+          PointsCompanion.insert(
             date: DateTime(2026, 11, 2, 22),
             sessionId: 'invalid',
             getIn: true,

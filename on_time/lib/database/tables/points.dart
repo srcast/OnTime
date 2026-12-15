@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
-class Pontos extends Table {
+// clock in / clock out records
+@DataClassName('Point')
+class Points extends Table {
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get date => dateTime()();
   TextColumn get sessionId => text()();

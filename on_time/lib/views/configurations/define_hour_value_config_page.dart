@@ -33,9 +33,9 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
 
   Future<void> _openRuleModal(
     DefineHourValueConfigPageVM vm,
-    HourValuePolitic? currentRule,
+    HourValueRuleRow? currentRule,
   ) async {
-    final rule = await showModalBottomSheet<HourValuePoliticsCompanion>(
+    final rule = await showModalBottomSheet<HourValueRulesCompanion>(
       context: context,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
@@ -51,12 +51,12 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
 
   Future<void> _deleteRule(
     DefineHourValueConfigPageVM vm,
-    HourValuePolitic rule,
+    HourValueRuleRow rule,
   ) async {
     final confirmed = await DialogPopup.show(
       context,
       title: Labels.warning.tr(),
-      message: HourValueRules.deleteRuleMsg.tr(),
+      message: HourValueRuleLabels.deleteRuleMsg.tr(),
       negativeResponse: Labels.cancel.tr(),
       positiveResponse: Labels.delete.tr(),
     );
@@ -81,22 +81,22 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
   }
 
   // description of a saved rule, '?' where a field is missing
-  String _ruleDetails(HourValuePolitic rule) {
+  String _ruleDetails(HourValueRuleRow rule) {
     String hm(int minutes) =>
         '${minutes ~/ 60}h ${(minutes % 60).toString().padLeft(2, '0')}min';
 
     final value =
-        '${HourValueRules.value.tr()}: ${GenericHelper.getCurrencyFormat(rule.hourValue ?? 0)}';
+        '${HourValueRuleLabels.value.tr()}: ${GenericHelper.getCurrencyFormat(rule.hourValue ?? 0)}';
     final after = rule.afterSchedule;
     final minutes = rule.afterMinutesWorked;
 
     return switch (rule.ruleDescription) {
-      HourValueRules.dayWeekRule =>
-        '${HourValueRules.day.tr()}: ${rule.dayOffWeek?.tr() ?? '?'}\n$value',
-      HourValueRules.valueAfterXScheduleRule =>
-        '${HourValueRules.afterSchedule.tr()}: ${after == null ? '?' : hm(after.hour * 60 + after.minute)} \n$value',
+      HourValueRuleLabels.dayWeekRule =>
+        '${HourValueRuleLabels.day.tr()}: ${rule.dayOfWeek?.tr() ?? '?'}\n$value',
+      HourValueRuleLabels.valueAfterXScheduleRule =>
+        '${HourValueRuleLabels.afterSchedule.tr()}: ${after == null ? '?' : hm(after.hour * 60 + after.minute)} \n$value',
       _ =>
-        '${HourValueRules.afterHours.tr()}: ${minutes == null ? '?' : hm(minutes)} \n$value',
+        '${HourValueRuleLabels.afterHours.tr()}: ${minutes == null ? '?' : hm(minutes)} \n$value',
     };
   }
 
@@ -105,7 +105,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
     final confirmed = await DialogPopup.show(
       context,
       title: Labels.warning.tr(),
-      message: HourValueRules.unsavedChangesMsg.tr(),
+      message: HourValueRuleLabels.unsavedChangesMsg.tr(),
     );
     if (!confirmed || !mounted) return;
 
@@ -223,7 +223,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                   itemCount: vm.rules.length,
                   separatorBuilder: (_, _) => SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final regra = vm.rules[index];
+                    final rule = vm.rules[index];
                     return Container(
                       padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -234,7 +234,8 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
-                            regra.ruleDescription == HourValueRules.dayWeekRule
+                            rule.ruleDescription ==
+                                    HourValueRuleLabels.dayWeekRule
                                 ? Icons.calendar_today
                                 : Icons.access_time,
                           ),
@@ -244,15 +245,16 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  regra.ruleDescription.tr(),
+                                  rule.ruleDescription.tr(),
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 SizedBox(height: 4),
-                                Text(_ruleDetails(regra)),
-                                if (unusedRuleIds.contains(regra.id)) ...[
+                                Text(_ruleDetails(rule)),
+                                if (unusedRuleIds.contains(rule.id)) ...[
                                   SizedBox(height: 4),
                                   Text(
-                                    HourValueRules.duplicateRuleUnused.tr(),
+                                    HourValueRuleLabels.duplicateRuleUnused
+                                        .tr(),
                                     style: TextStyle(
                                       color: AppColors.deleteButton,
                                       fontStyle: FontStyle.italic,
@@ -270,7 +272,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                                   size: 20,
                                   color: AppColors.editButton,
                                 ),
-                                onPressed: () => _openRuleModal(vm, regra),
+                                onPressed: () => _openRuleModal(vm, rule),
                               ),
                               IconButton(
                                 icon: Icon(
@@ -278,7 +280,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                                   size: 20,
                                   color: AppColors.deleteButton,
                                 ),
-                                onPressed: () => _deleteRule(vm, regra),
+                                onPressed: () => _deleteRule(vm, rule),
                               ),
                             ],
                           ),

@@ -6,10 +6,10 @@ import 'package:on_time/utils/colors.dart';
 import 'package:on_time/utils/labels.dart';
 
 class ActivityCard extends StatelessWidget {
-  final Ponto ponto;
+  final Point point;
   final int index;
 
-  const ActivityCard({super.key, required this.ponto, required this.index});
+  const ActivityCard({super.key, required this.point, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +21,12 @@ class ActivityCard extends StatelessWidget {
           ),
           child: ListTile(
             leading: Icon(
-              ponto.getIn ? Icons.login : Icons.logout,
-              color: ponto.getIn ? AppColors.softGreen : AppColors.red,
+              point.getIn ? Icons.login : Icons.logout,
+              color: point.getIn ? AppColors.softGreen : AppColors.red,
             ),
-            title: Text(ponto.getIn ? Labels.getIn.tr() : Labels.getOut.tr()),
+            title: Text(point.getIn ? Labels.getIn.tr() : Labels.getOut.tr()),
             trailing: Text(
-              DatesHelper.getTimeFromDate(ponto.date),
+              DatesHelper.getTimeFromDate(point.date),
               style: TextStyle(fontSize: 14),
             ),
           ),
