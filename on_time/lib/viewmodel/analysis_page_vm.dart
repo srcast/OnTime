@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:on_time/helpers/app_feedback.dart';
 import 'package:on_time/helpers/dates_helper.dart';
+import 'package:on_time/models/day_totals.dart';
 import 'package:on_time/services/points_service.dart';
 import 'package:on_time/utils/enums.dart';
 import 'package:on_time/utils/labels.dart';
@@ -13,7 +14,7 @@ class AnalysisPageVM extends ChangeNotifier {
   late DateTime _focusedDate;
   int _totalMinutes = 0;
   double _totalProfit = 0;
-  Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>> _entries = {};
+  Map<DateTime, DayTotals> _entries = {};
   AnalysisPeriod? _viewMode; // null until the first load
   bool _isLoading = false;
   late DateTime _startDate;
@@ -34,7 +35,7 @@ class AnalysisPageVM extends ChangeNotifier {
   double get totalProfit => _totalProfit;
   AnalysisPeriod get viewMode => _viewMode ?? AnalysisPeriod.month;
   bool get isLoading => _isLoading;
-  Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>> get entries => _entries;
+  Map<DateTime, DayTotals> get entries => _entries;
   DateTime get startDate => _startDate;
   DateTime get endDate => _endDate;
   List<ChartValue> get chartValues => _chartValues;
@@ -185,10 +186,7 @@ class AnalysisPageVM extends ChangeNotifier {
 
     _chartValues = [
       for (final entry in entriesAux)
-        (
-          date: entry.key,
-          hours: (entry.value[AnalysisMapEntriesEnum.minutesWorked] ?? 0) / 60,
-        ),
+        (date: entry.key, hours: entry.value.hours),
     ];
 
     final maxVal = _chartValues.fold<double>(
@@ -212,14 +210,7 @@ class AnalysisPageVM extends ChangeNotifier {
 
     // while aux date is before end date
     while (!auxInitDate.isAfter(_endDate)) {
-      if (!_entries.containsKey(auxInitDate)) {
-        _entries.addAll({
-          auxInitDate: {
-            AnalysisMapEntriesEnum.minutesWorked: 0,
-            AnalysisMapEntriesEnum.profit: 0.0,
-          },
-        });
-      }
+      _entries.putIfAbsent(auxInitDate, () => DayTotals.zero);
 
       switch (viewMode) {
         case AnalysisPeriod.week:
@@ -242,11 +233,8 @@ class AnalysisPageVM extends ChangeNotifier {
   }
 
   void _updateDaySummary() {
-    _totalMinutes = 0;
-    _totalProfit = 0;
-    _entries.forEach((date, result) {
-      _totalMinutes += (result[AnalysisMapEntriesEnum.minutesWorked] as int);
-      _totalProfit += (result[AnalysisMapEntriesEnum.profit] as double);
-    });
+    final total = _entries.values.fold(DayTotals.zero, (sum, d) => sum + d);
+    _totalMinutes = total.minutesWorked;
+    _totalProfit = total.profit;
   }
 }

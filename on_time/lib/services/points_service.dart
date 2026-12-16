@@ -3,6 +3,7 @@ import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/dates_helper.dart';
 import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/helpers/points_helper.dart';
+import 'package:on_time/models/day_totals.dart';
 import 'package:on_time/utils/enums.dart';
 
 class PointsService {
@@ -188,7 +189,8 @@ class PointsService {
         .getSingleOrNull();
   }
 
-  Future<Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>>> getProfitsAsMap(
+  // totals by day (week, month) or by month (year)
+  Future<Map<DateTime, DayTotals>> getProfitsAsMap(
     AnalysisPeriod mode,
     DateTime start,
     DateTime end,
@@ -208,25 +210,14 @@ class PointsService {
                 )
                 .get();
 
-        final Map<DateTime, Map<AnalysisMapEntriesEnum, dynamic>>
-        groupedByMonth = {};
+        final groupedByMonth = <DateTime, DayTotals>{};
 
         for (final row in result) {
           final date = row.read<DateTime>('day');
           final monthKey = DateTime(date.year, date.month);
 
-          groupedByMonth.putIfAbsent(
-            monthKey,
-            () => {
-              AnalysisMapEntriesEnum.profit: 0.0,
-              AnalysisMapEntriesEnum.minutesWorked: 0,
-            },
-          );
-
-          groupedByMonth[monthKey]![AnalysisMapEntriesEnum.profit] += row
-              .read<double>('profit');
-          groupedByMonth[monthKey]![AnalysisMapEntriesEnum.minutesWorked] += row
-              .read<int>('minutes_worked');
+          groupedByMonth[monthKey] =
+              (groupedByMonth[monthKey] ?? DayTotals.zero) + _totalsOf(row);
         }
 
         return groupedByMonth;
@@ -254,12 +245,9 @@ class PointsService {
 
         return {
           for (final row in result)
-            DatesHelper.getSessionFromDate(row.read<DateTime>('day')): {
-              AnalysisMapEntriesEnum.profit: row.read<double>('profit'),
-              AnalysisMapEntriesEnum.minutesWorked: row.read<int>(
-                'minutes_worked',
-              ),
-            },
+            DatesHelper.getSessionFromDate(
+              row.read<DateTime>('day'),
+            ): _totalsOf(row),
         };
 
       case AnalysisPeriod.month:
@@ -287,13 +275,15 @@ class PointsService {
         return {
           for (final row in result)
             if (row.read<int>('minutes_worked') > 0)
-              DatesHelper.getSessionFromDate(row.read<DateTime>('day')): {
-                AnalysisMapEntriesEnum.profit: row.read<double>('profit'),
-                AnalysisMapEntriesEnum.minutesWorked: row.read<int>(
-                  'minutes_worked',
-                ),
-              },
+              DatesHelper.getSessionFromDate(
+                row.read<DateTime>('day'),
+              ): _totalsOf(row),
         };
     }
   }
+
+  DayTotals _totalsOf(QueryRow row) => DayTotals(
+    minutesWorked: row.read<int>('minutes_worked'),
+    profit: row.read<double>('profit'),
+  );
 }

@@ -258,20 +258,11 @@ class AnalysisPage extends StatelessWidget {
                                 );
                                 final value = vm.entries[key];
                                 final minutes =
-                                    value != null &&
-                                            value[AnalysisMapEntriesEnum
-                                                    .minutesWorked] !=
-                                                null
-                                        ? value[AnalysisMapEntriesEnum
-                                                .minutesWorked] %
-                                            60
-                                        : 0;
+                                    (value?.minutesWorked ?? 0) % 60;
                                 final minutesTxt =
                                     minutes == 0
                                         ? ''
-                                        : (minutes < 10)
-                                        ? '0$minutes'
-                                        : minutes;
+                                        : minutes.toString().padLeft(2, '0');
                                 return Container(
                                   margin: const EdgeInsets.all(2),
                                   child: FittedBox(
@@ -287,7 +278,7 @@ class AnalysisPage extends StatelessWidget {
                                         ),
                                         value != null
                                             ? Text(
-                                              '${value[AnalysisMapEntriesEnum.minutesWorked] ~/ 60}h$minutesTxt',
+                                              '${value.minutesWorked ~/ 60}h$minutesTxt',
                                               style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.bold,

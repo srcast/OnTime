@@ -1,7 +1,5 @@
 import 'package:on_time/utils/labels.dart';
 
-enum AnalysisMapEntriesEnum { minutesWorked, profit }
-
 // period shown in the analysis page
 enum AnalysisPeriod {
   week(AnalysisPeriodLabels.week),
