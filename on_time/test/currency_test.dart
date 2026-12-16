@@ -57,9 +57,9 @@ void main() {
           .into(db.configurations)
           .insert(
             ConfigurationsCompanion.insert(
-              id: Value(1),
-              hourValueBase: Value(12.5),
-              language: Value('portuguese'),
+              id: const Value(1),
+              hourValueBase: const Value(12.5),
+              language: const Value('portuguese'),
             ),
           );
       await toLegacySchema(db, version: 2);

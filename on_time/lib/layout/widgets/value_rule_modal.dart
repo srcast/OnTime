@@ -79,7 +79,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
     }
   }
 
-  Future<void> _setHourValueRule(double val) async {
+  void _setHourValueRule(double val) {
     setState(() {
       ruleValue = val;
     });
@@ -91,7 +91,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
   }) async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: ruleHour ?? TimeOfDay(hour: 0, minute: 0),
+      initialTime: ruleHour ?? const TimeOfDay(hour: 0, minute: 0),
     );
     if (picked != null) {
       setModalState(
@@ -176,7 +176,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                   child: Container(
                     width: 40,
                     height: 4,
-                    margin: EdgeInsets.only(bottom: 16),
+                    margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
                       color: Colors.grey[300],
                       borderRadius: BorderRadius.circular(2),
@@ -185,9 +185,12 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                 ),
                 Text(
                   HourValueRuleLabels.newRule.tr(),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 // Regra
                 DropdownButtonFormField<String>(
@@ -211,7 +214,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                     setModalState(() => ruleDescription = value);
                   },
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 // Campo condicional
                 if (ruleDescription == HourValueRuleLabels.dayWeekRule) ...[
@@ -252,12 +255,12 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                         ruleHour != null
                             ? ruleHour!.format(context)
                             : HourValueRuleLabels.selectSchedule.tr(),
-                        style: TextStyle(fontSize: 16),
+                        style: const TextStyle(fontSize: 16),
                       ),
                     ),
                   ),
                 ],
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 // if rule choosen is after schedule, we need to say at what time the work starts
                 if (ruleDescription ==
@@ -277,11 +280,11 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                         workStartAtSchedule != null
                             ? workStartAtSchedule!.format(context)
                             : HourValueRuleLabels.selectSchedule.tr(),
-                        style: TextStyle(fontSize: 16),
+                        style: const TextStyle(fontSize: 16),
                       ),
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                 ],
 
                 GestureDetector(
@@ -298,7 +301,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                       children: [
                         Text(
                           GenericHelper.getCurrencyFormat(ruleValue),
-                          style: TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16),
                         ),
                         const Icon(Icons.edit, color: Colors.grey),
                       ],
@@ -306,13 +309,13 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                   ),
                 ),
                 if (isDuplicate) ...[
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Text(
                     HourValueRuleLabels.duplicateRuleMsg.tr(),
-                    style: TextStyle(color: AppColors.deleteButton),
+                    style: const TextStyle(color: AppColors.deleteButton),
                   ),
                 ],
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -324,7 +327,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                         style: TextStyle(color: context.colors.actionsText),
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     ElevatedButton(
                       // disabled while incomplete or repeated
                       onPressed:
@@ -338,7 +341,7 @@ class _ValueRuleModal extends State<ValueRuleModal> {
                       ),
                       child: Text(
                         Labels.save.tr(),
-                        style: TextStyle(color: AppColors.white),
+                        style: const TextStyle(color: AppColors.white),
                       ),
                     ),
                   ],

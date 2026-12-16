@@ -15,8 +15,8 @@ void main() {
         .into(db.configurations)
         .insert(
           ConfigurationsCompanion.insert(
-            id: Value(1),
-            hourValueBase: Value(10),
+            id: const Value(1),
+            hourValueBase: const Value(10),
           ),
         );
   });

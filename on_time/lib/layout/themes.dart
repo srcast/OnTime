@@ -11,7 +11,7 @@ final lightTheme = ThemeData(
   scaffoldBackgroundColor: AppColors.backgroundGrayLight,
   splashColor: Colors.transparent,
   extensions: <ThemeExtension<AppStyles>>[
-    AppStyles(
+    const AppStyles(
       editPointButton: AppColors.editButtonBackground,
       deletePointButton: AppColors.deleteButtonBackground,
       focusColor: AppColors.strongBlueLight,

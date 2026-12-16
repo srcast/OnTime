@@ -27,7 +27,7 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: Routes.homePage,
-                builder: (context, state) => HomePage(),
+                builder: (context, state) => const HomePage(),
               ),
             ],
           ),
@@ -35,7 +35,7 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: Routes.analysisPage,
-                builder: (context, state) => AnalysisPage(),
+                builder: (context, state) => const AnalysisPage(),
               ),
             ],
           ),
@@ -43,19 +43,21 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: Routes.configurationsPage,
-                builder: (context, state) => ConfigurationsPage(),
+                builder: (context, state) => const ConfigurationsPage(),
                 routes: [
                   GoRoute(
                     path: Routes.configDefineHourValuePage,
-                    builder: (context, state) => DefineHourValueConfigPage(),
+                    builder:
+                        (context, state) => const DefineHourValueConfigPage(),
                   ),
                   GoRoute(
                     path: Routes.configConfigurationsPage,
-                    builder: (context, state) => ConfigsConfigurationsPage(),
+                    builder:
+                        (context, state) => const ConfigsConfigurationsPage(),
                   ),
                   GoRoute(
                     path: Routes.configInfoPage,
-                    builder: (context, state) => InfoConfigPage(),
+                    builder: (context, state) => const InfoConfigPage(),
                   ),
                 ],
               ),

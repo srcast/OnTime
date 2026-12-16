@@ -19,7 +19,7 @@ class ConfigsConfigurationsPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(Labels.configurationsTab.tr()),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
         backgroundColor: context.colors.scaffoldBackground,
@@ -35,7 +35,7 @@ class ConfigsConfigurationsPage extends StatelessWidget {
               Labels.theme.tr(),
               style: TextStyle(fontSize: 22, color: context.colors.titleText),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
                 color: context.colors.scaffoldBackground,
@@ -80,7 +80,7 @@ class ConfigsConfigurationsPage extends StatelessWidget {
               Labels.language.tr(),
               style: TextStyle(fontSize: 22, color: context.colors.titleText),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
                 color: context.colors.scaffoldBackground,
@@ -125,7 +125,7 @@ class ConfigsConfigurationsPage extends StatelessWidget {
               Labels.currency.tr(),
               style: TextStyle(fontSize: 22, color: context.colors.titleText),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
                 color: context.colors.scaffoldBackground,

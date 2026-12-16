@@ -165,7 +165,7 @@ class PointsService {
               minutesWorked: minutesWorked,
               hourValue: Value(hourValue),
               profit: Value(profit),
-              workId: Value(''),
+              workId: const Value(''),
             ),
           );
     } else {
@@ -243,7 +243,10 @@ class PointsService {
                   variables: [
                     Variable.withDateTime(start),
                     Variable.withDateTime(
-                      DatesHelper.addDays(end, 1).add(Duration(seconds: -1)),
+                      DatesHelper.addDays(
+                        end,
+                        1,
+                      ).add(const Duration(seconds: -1)),
                     ), // end of the day
                   ],
                 )
@@ -272,7 +275,10 @@ class PointsService {
                   variables: [
                     Variable.withDateTime(start),
                     Variable.withDateTime(
-                      DatesHelper.addDays(end, 1).add(Duration(seconds: -1)),
+                      DatesHelper.addDays(
+                        end,
+                        1,
+                      ).add(const Duration(seconds: -1)),
                     ), // end of the day
                   ],
                 )

@@ -23,34 +23,25 @@ class _PointModal extends State<PointModal> {
   }
 
   Future<void> _pickDate() async {
+    // picker cancelled -> same date back
     final pickedDate = await DatesHelper.pickDate(context, selectedDateTime);
-    if (pickedDate != null) {
-      setState(() {
-        selectedDateTime = DateTime(
-          pickedDate.year,
-          pickedDate.month,
-          pickedDate.day,
-          selectedDateTime.hour,
-          selectedDateTime.minute,
-        );
-      });
-    }
+    if (!mounted) return;
+    setState(() {
+      selectedDateTime = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        selectedDateTime.hour,
+        selectedDateTime.minute,
+      );
+    });
   }
 
   Future<void> _pickTime() async {
+    // same day with the picked time (picker cancelled -> same date back)
     final pickedTime = await DatesHelper.pickTime(context, selectedDateTime);
-
-    if (pickedTime != null) {
-      setState(() {
-        selectedDateTime = DateTime(
-          selectedDateTime.year,
-          selectedDateTime.month,
-          selectedDateTime.day,
-          pickedTime.hour,
-          pickedTime.minute,
-        );
-      });
-    }
+    if (!mounted) return;
+    setState(() => selectedDateTime = pickedTime);
   }
 
   @override
@@ -72,19 +63,19 @@ class _PointModal extends State<PointModal> {
         children: [
           Text(
             Labels.homeTab.tr(),
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Visibility(
             visible: !isUpdate,
             child: ListTile(
-              leading: Icon(Icons.calendar_today),
+              leading: const Icon(Icons.calendar_today),
               title: Text(dateFormatted),
               onTap: _pickDate,
             ),
           ),
           ListTile(
-            leading: Icon(Icons.access_time),
+            leading: const Icon(Icons.access_time),
             title: Text(timeFormatted),
             onTap: _pickTime,
           ),
@@ -107,7 +98,7 @@ class _PointModal extends State<PointModal> {
               ),
             ],
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
         ],
       ),
     );

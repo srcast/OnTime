@@ -38,7 +38,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
     final rule = await showModalBottomSheet<HourValueRulesCompanion>(
       context: context,
       isScrollControlled: true,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder:
@@ -132,7 +132,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
         appBar: AppBar(
           title: Text(Labels.configsListHourValue.tr()),
           leading: IconButton(
-            icon: Icon(Icons.arrow_back),
+            icon: const Icon(Icons.arrow_back),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           backgroundColor: context.colors.scaffoldBackground,
@@ -152,7 +152,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                   color: context.colors.defaultText,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               GestureDetector(
                 onTap: () => _openNumericKeyboard(vm),
                 child: Container(
@@ -171,14 +171,14 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                     children: [
                       Text(
                         GenericHelper.getCurrencyFormat(vm.baseHourValue ?? 0),
-                        style: TextStyle(fontSize: 16),
+                        style: const TextStyle(fontSize: 16),
                       ),
                       const Icon(Icons.edit, color: Colors.grey),
                     ],
                   ),
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               ElevatedButton(
                 key: _tutorialKeys.saveHourValue,
                 onPressed: () => vm.saveHourValueBase(),
@@ -188,14 +188,14 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                           ? AppColors.softGreen
                           : AppColors.greenDisabled,
                   foregroundColor: AppColors.white,
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: Text(Labels.save.tr()),
               ),
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
               Text(
                 Labels.specialRules.tr(),
                 style: TextStyle(
@@ -203,29 +203,29 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                   color: context.colors.defaultText,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               ElevatedButton(
                 key: _tutorialKeys.specialRules,
                 onPressed: () => _openRuleModal(vm, null),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.softGreen,
                   foregroundColor: AppColors.white,
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: Text(Labels.addNewRule.tr()),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Expanded(
                 child: ListView.separated(
                   itemCount: vm.rules.length,
-                  separatorBuilder: (_, _) => SizedBox(height: 12),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final rule = vm.rules[index];
                     return Container(
-                      padding: EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey.shade300),
@@ -239,23 +239,25 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                                 ? Icons.calendar_today
                                 : Icons.access_time,
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   rule.ruleDescription.tr(),
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Text(_ruleDetails(rule)),
                                 if (unusedRuleIds.contains(rule.id)) ...[
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
                                     HourValueRuleLabels.duplicateRuleUnused
                                         .tr(),
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: AppColors.deleteButton,
                                       fontStyle: FontStyle.italic,
                                     ),
@@ -267,7 +269,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                           Column(
                             children: [
                               IconButton(
-                                icon: Icon(
+                                icon: const Icon(
                                   Icons.edit,
                                   size: 20,
                                   color: AppColors.editButton,
@@ -275,7 +277,7 @@ class _DefineHourValueConfigPageState extends State<DefineHourValueConfigPage> {
                                 onPressed: () => _openRuleModal(vm, rule),
                               ),
                               IconButton(
-                                icon: Icon(
+                                icon: const Icon(
                                   Icons.delete_outline,
                                   size: 20,
                                   color: AppColors.deleteButton,

@@ -60,7 +60,7 @@ class HomePageVM extends ChangeNotifier {
       _timerVisible = true;
       _date = DateTime.now();
       notifyListeners();
-      _timer = Timer.periodic(Duration(seconds: 1), (_) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         _date = DateTime.now();
         notifyListeners();
       });

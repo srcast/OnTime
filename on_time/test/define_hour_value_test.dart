@@ -34,7 +34,7 @@ void main() {
       HourValueRulesCompanion.insert(
         ruleDescription: HourValueRuleLabels.dayWeekRule,
         hourValue: Value(value),
-        dayOfWeek: Value('sunday'),
+        dayOfWeek: const Value('sunday'),
       );
 
   group('ViewModel do valor/hora', () {
@@ -72,7 +72,7 @@ void main() {
 
       final updated = vm.rules.first
           .toCompanion(true)
-          .copyWith(hourValue: Value(20));
+          .copyWith(hourValue: const Value(20));
       await vm.saveRule(updated, isUpdate: true);
       expect(vm.rules.single.hourValue, 20);
 

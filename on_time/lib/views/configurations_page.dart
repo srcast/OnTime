@@ -40,17 +40,17 @@ class _ConfigurationsPageState extends State<ConfigurationsPage> {
     _startTutorialOnce(context.watch<TutorialFlow>());
 
     return SafeArea(
-      minimum: EdgeInsets.fromLTRB(0, 20, 0, 20),
+      minimum: const EdgeInsets.fromLTRB(0, 20, 0, 20),
       child: ListView.separated(
         itemCount: configs.length,
-        separatorBuilder: (_, _) => Divider(),
+        separatorBuilder: (_, _) => const Divider(),
         itemBuilder: (context, index) {
           final option = configs[index];
           return ListTile(
             key: index == 0 ? _hourValueOptionKey : null,
             leading: Icon(option.icon, color: context.colors.titleText),
             title: Text(option.label.tr()),
-            trailing: Icon(Icons.arrow_forward_ios, size: 16),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap:
                 () =>
                     context.go('${Routes.configurationsPage}/${option.route}'),

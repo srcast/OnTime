@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
@@ -75,7 +77,10 @@ Future<void> _showItemActions(
   final itemContext = keys.listItemContent.currentContext;
   final slidable = itemContext == null ? null : Slidable.of(itemContext);
   if (slidable != null) {
-    slidable.openEndActionPane(duration: const Duration(milliseconds: 300));
+    // animation is not awaited: the delay below waits for it with some margin
+    unawaited(
+      slidable.openEndActionPane(duration: const Duration(milliseconds: 300)),
+    );
     await Future.delayed(const Duration(milliseconds: 360));
   }
 

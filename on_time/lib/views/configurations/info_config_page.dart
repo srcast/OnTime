@@ -38,7 +38,7 @@ class _InfoConfigPage extends State<InfoConfigPage> {
       appBar: AppBar(
         title: Text(Labels.configsInfo.tr()),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
         backgroundColor: context.colors.scaffoldBackground,

@@ -91,7 +91,7 @@ void main() async {
         ],
         child: DevicePreview(
           enabled: !kReleaseMode, // only in debug/profile builds
-          builder: (context) => MyApp(),
+          builder: (context) => const MyApp(),
         ),
       ),
     ),

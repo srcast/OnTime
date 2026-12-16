@@ -27,7 +27,7 @@ class ActivityCard extends StatelessWidget {
             title: Text(point.getIn ? Labels.getIn.tr() : Labels.getOut.tr()),
             trailing: Text(
               DatesHelper.getTimeFromDate(point.date),
-              style: TextStyle(fontSize: 14),
+              style: const TextStyle(fontSize: 14),
             ),
           ),
         ),

@@ -15,17 +15,17 @@ class ConfigOption {
 }
 
 final configs = [
-  ConfigOption(
+  const ConfigOption(
     label: Labels.configsListHourValue,
     icon: Icons.payments_outlined,
     route: Routes.configDefineHourValuePage,
   ),
-  ConfigOption(
+  const ConfigOption(
     label: Labels.configurationsTab,
     icon: Icons.settings,
     route: Routes.configConfigurationsPage,
   ),
-  ConfigOption(
+  const ConfigOption(
     label: Labels.configsInfo,
     icon: Icons.info_outline,
     route: Routes.configInfoPage,

@@ -30,8 +30,8 @@ void main() {
           .insert(
             HourValueRulesCompanion.insert(
               ruleDescription: HourValueRuleLabels.dayWeekRule,
-              hourValue: Value(30),
-              dayOfWeek: Value('sunday'),
+              hourValue: const Value(30),
+              dayOfWeek: const Value('sunday'),
             ),
           );
       await db
@@ -41,7 +41,7 @@ void main() {
               sessionId: '20261102',
               day: DateTime(2026, 11, 2),
               minutesWorked: 120,
-              profit: Value(20),
+              profit: const Value(20),
             ),
           );
       await toLegacySchema(db, version: 3);

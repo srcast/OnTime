@@ -182,7 +182,7 @@ class AnalysisPage extends StatelessWidget {
 
                 // arrows and title
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
@@ -199,7 +199,7 @@ class AnalysisPage extends StatelessWidget {
                           children: [
                             Text(
                               _title(context, vm),
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -241,13 +241,13 @@ class AnalysisPage extends StatelessWidget {
                             focusedDay: vm.focusedDate,
                             calendarFormat: CalendarFormat.month,
                             headerVisible: false,
-                            calendarStyle: CalendarStyle(
+                            calendarStyle: const CalendarStyle(
                               todayDecoration: BoxDecoration(
                                 color: AppColors.softBlue,
                                 shape: BoxShape.circle,
                               ),
-                              cellMargin: const EdgeInsets.all(2),
-                              cellPadding: const EdgeInsets.only(bottom: 12),
+                              cellMargin: EdgeInsets.all(2),
+                              cellPadding: EdgeInsets.only(bottom: 12),
                             ),
                             calendarBuilders: CalendarBuilders(
                               defaultBuilder: (context, day, _) {
@@ -280,7 +280,7 @@ class AnalysisPage extends StatelessWidget {
                                       children: [
                                         Text(
                                           '${day.day}',
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w400,
                                           ),
@@ -333,7 +333,7 @@ class AnalysisPage extends StatelessWidget {
                                   final value = rod.toY;
                                   return BarTooltipItem(
                                     '${value ~/ 1}h${((value % 1) * 60).toStringAsFixed(0)}',
-                                    TextStyle(
+                                    const TextStyle(
                                       color: AppColors.white,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
@@ -364,19 +364,19 @@ class AnalysisPage extends StatelessWidget {
                                     );
                                     return Text(
                                       label,
-                                      style: TextStyle(fontSize: 10),
+                                      style: const TextStyle(fontSize: 10),
                                     );
                                   },
                                 ),
                               ),
-                              topTitles: AxisTitles(
+                              topTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),
                               ),
-                              rightTitles: AxisTitles(
+                              rightTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),
                               ),
                             ),
-                            gridData: FlGridData(show: false),
+                            gridData: const FlGridData(show: false),
                           ),
                         ),
                       ),

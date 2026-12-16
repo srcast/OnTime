@@ -16,8 +16,8 @@ class ConfigsService {
           .into(db.configurations)
           .insert(
             ConfigurationsCompanion.insert(
-              id: Value(1),
-              hourValueBase: Value(0),
+              id: const Value(1),
+              hourValueBase: const Value(0),
               themeMode: Value(AppThemeMode.light.name),
               language: Value(LanguageOptions.english.name),
             ),

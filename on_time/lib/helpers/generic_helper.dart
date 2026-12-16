@@ -31,9 +31,9 @@ class GenericHelper {
 
   static Locale getLocaleFromDBLang(LanguageOptions lang) {
     return switch (lang) {
-      LanguageOptions.english => Locale('en'),
-      LanguageOptions.portuguese => Locale('pt', 'PT'),
-      LanguageOptions.french => Locale('fr'),
+      LanguageOptions.english => const Locale('en'),
+      LanguageOptions.portuguese => const Locale('pt', 'PT'),
+      LanguageOptions.french => const Locale('fr'),
     };
   }
 

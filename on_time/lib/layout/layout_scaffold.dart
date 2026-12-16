@@ -52,7 +52,7 @@ class _LayoutScaffoldState extends State<LayoutScaffold> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: EdgeInsetsGeometry.only(bottom: 0),
+            padding: const EdgeInsetsGeometry.only(bottom: 0),
             child: NavigationBarTheme(
               data: NavigationBarThemeData(
                 indicatorColor: Colors.transparent,

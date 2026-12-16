@@ -58,7 +58,7 @@ class _HomePageState extends State<HomePage> {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
-          duration: Duration(milliseconds: 300),
+          duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
       }
@@ -69,7 +69,7 @@ class _HomePageState extends State<HomePage> {
     return showModalBottomSheet<DateTime>(
       context: context,
       isScrollControlled: true,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => PointModal(date: date, isUpdate: isUpdate),
@@ -124,7 +124,7 @@ class _HomePageState extends State<HomePage> {
               children: [
                 IconButton(
                   onPressed: () => vm.changeDate('-'),
-                  icon: Icon(Icons.arrow_back_ios),
+                  icon: const Icon(Icons.arrow_back_ios),
                 ),
                 Expanded(
                   child: Column(
@@ -152,7 +152,7 @@ class _HomePageState extends State<HomePage> {
                             vm.timerVisible
                                 ? Text(
                                   vm.hour,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -161,20 +161,20 @@ class _HomePageState extends State<HomePage> {
                                   onPressed: () => vm.goToToday(),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: AppColors.softGreen,
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 20,
                                       vertical: 0,
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: AppColors.softGreen,
                                     ),
                                   ),
                                   child: Text(
                                     Labels.today.tr(),
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 16,
                                       color: AppColors.white,
                                     ),
@@ -191,14 +191,14 @@ class _HomePageState extends State<HomePage> {
                           : () => vm.changeDate(
                             '+',
                           ), // timer visible, it means it is today, cant go further on date
-                  icon: Icon(Icons.arrow_forward_ios),
+                  icon: const Icon(Icons.arrow_forward_ios),
                 ),
               ],
             ),
             Expanded(
               child: Column(
                 children: [
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
                   points.isEmpty
                       ? Expanded(
@@ -298,7 +298,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
 
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                 ],
               ),
             ),
@@ -307,7 +307,7 @@ class _HomePageState extends State<HomePage> {
               hourValue: vm.hourValueBase,
               profit: vm.sessionProfit,
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             FloatingActionButton(
               key: _tutorialKeys.checkIn,
               backgroundColor: AppColors.softGreen,
@@ -317,7 +317,7 @@ class _HomePageState extends State<HomePage> {
                 borderRadius: BorderRadius.circular(16),
               ),
               onPressed: () => _addPoint(vm),
-              child: Icon(Icons.add, size: 28),
+              child: const Icon(Icons.add, size: 28),
             ),
           ],
         ),

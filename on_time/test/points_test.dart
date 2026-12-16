@@ -21,7 +21,7 @@ void main() {
           HourValueRulesCompanion.insert(
             ruleDescription: HourValueRuleLabels.dayWeekRule,
             dayOfWeek: Value(CommonObjs.daysOfWeek[6]),
-            hourValue: Value(27),
+            hourValue: const Value(27),
           ),
         );
 
@@ -33,7 +33,7 @@ void main() {
             ruleDescription: HourValueRuleLabels.valueAfterXScheduleRule,
             afterSchedule: Value(DateTime(0, 1, 1, 23, 0)),
             workStartAt: Value(DateTime(0, 1, 1, 18, 0)),
-            hourValue: Value(23),
+            hourValue: const Value(23),
           ),
         );
 
@@ -45,7 +45,7 @@ void main() {
             ruleDescription: HourValueRuleLabels.valueAfterXScheduleRule,
             afterSchedule: Value(DateTime(0, 1, 1, 1, 0)),
             workStartAt: Value(DateTime(0, 1, 1, 18, 0)),
-            hourValue: Value(26),
+            hourValue: const Value(26),
           ),
         );
 
@@ -55,8 +55,8 @@ void main() {
         .insert(
           HourValueRulesCompanion.insert(
             ruleDescription: HourValueRuleLabels.valueAfterXHoursRule,
-            afterMinutesWorked: Value(240),
-            hourValue: Value(20),
+            afterMinutesWorked: const Value(240),
+            hourValue: const Value(20),
           ),
         );
 
@@ -66,8 +66,8 @@ void main() {
         .insert(
           HourValueRulesCompanion.insert(
             ruleDescription: HourValueRuleLabels.valueAfterXHoursRule,
-            afterMinutesWorked: Value(360),
-            hourValue: Value(22),
+            afterMinutesWorked: const Value(360),
+            hourValue: const Value(22),
           ),
         );
 
