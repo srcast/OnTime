@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_time/database/database.dart';
+import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/router/routes.dart';
 import 'package:on_time/tutorial/tutorial_flow.dart';
 import 'package:on_time/tutorial/tutorial_ui.dart';
@@ -24,7 +25,7 @@ Point homeTutorialExamplePoint() {
   return Point(
     id: 1,
     date: DateTime(now.year, now.month, now.day, 10),
-    sessionId: '1',
+    sessionId: GenericHelper.getSessionId(now),
     getIn: true,
   );
 }

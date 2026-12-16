@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/dates_helper.dart';
 import 'package:on_time/helpers/generic_helper.dart';
+import 'package:on_time/helpers/hour_value_calculator.dart';
 import 'package:on_time/helpers/points_helper.dart';
 import 'package:on_time/models/day_totals.dart';
 import 'package:on_time/utils/enums.dart';
@@ -20,25 +21,36 @@ class PointsService {
         .get();
   }
 
+  // points of the calendar day (some can belong to the session of the day before)
+  // + points after 00h of the session that started on this day
   Future<List<Point>> getDayPointsForUI(DateTime sessionDate) async {
     return await (db.select(db.points)
           ..where(
             (p) =>
+                p.sessionId.equals(GenericHelper.getSessionId(sessionDate)) |
                 p.date.isBiggerOrEqualValue(sessionDate) &
-                p.date.isSmallerOrEqualValue(
-                  DateTime(
-                    sessionDate.year,
-                    sessionDate.month,
-                    sessionDate.day,
-                    23,
-                    59,
-                  ),
-                ),
+                    p.date.isSmallerOrEqualValue(
+                      DateTime(
+                        sessionDate.year,
+                        sessionDate.month,
+                        sessionDate.day,
+                        23,
+                        59,
+                      ),
+                    ),
           )
           ..orderBy([
             (p) => OrderingTerm(expression: p.date, mode: OrderingMode.asc),
           ]))
         .get();
+  }
+
+  Future<Point?> getLastPoint(DateTime until) {
+    return (db.select(db.points)
+          ..where((p) => p.date.isSmallerOrEqualValue(until))
+          ..orderBy([(p) => OrderingTerm.desc(p.date)])
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   Future<void> insertPoint(DateTime date) {
@@ -93,8 +105,8 @@ class PointsService {
   DateTime _withoutSeconds(DateTime date) =>
       DateTime(date.year, date.month, date.day, date.hour, date.minute);
 
-  // last point of another day less than 6 hours before -> same session (session going through 00h)
-  // it can be a get in or a get out -> a get out followed by a point within 6h is a pause, not a new work day
+  // last point of another day up to 9 hours before -> same session (session going through 00h)
+  // it can be a get in or a get out -> a get out followed by a point within 9h is a pause, not a new work day
   Future<String> _sessionIdFor(DateTime date, {int? ignorePointId}) async {
     final sessionId = GenericHelper.getSessionId(date);
 
@@ -110,7 +122,9 @@ class PointsService {
 
     if (lastPoint != null &&
         lastPoint.sessionId != sessionId &&
-        !lastPoint.date.isBefore(date.add(const Duration(hours: -6)))) {
+        !lastPoint.date.isBefore(
+          date.subtract(HourValueCalculator.maxSessionGap),
+        )) {
       return lastPoint.sessionId;
     }
 

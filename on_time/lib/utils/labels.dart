@@ -7,6 +7,9 @@ class Labels {
   static const pause = 'pause';
   static const hours = 'hours';
   static const workBegins = 'work_begins';
+  static const sessionOfDay = 'session_of_day';
+  static const nextDay = 'next_day';
+  static const ongoingShift = 'ongoing_shift';
   static const hourValue = 'hour_value';
   static const profit = 'profit';
   static const cancel = 'cancel';

@@ -21,7 +21,7 @@ class LayoutScaffold extends StatefulWidget {
 
 class _LayoutScaffoldState extends State<LayoutScaffold> {
   late final Map<int, VoidCallback> _onTabReselected = {
-    0: () => context.read<HomePageVM>().verifyDate(),
+    0: () => context.read<HomePageVM>().resume(),
     1: () => context.read<AnalysisPageVM>().getData(),
   };
 

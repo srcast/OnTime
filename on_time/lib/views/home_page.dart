@@ -200,6 +200,23 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   const SizedBox(height: 10),
 
+                  if (!isTutorial && vm.ongoingShiftSince != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        Labels.ongoingShift.tr(
+                          args: [
+                            DatesHelper.getTimeFromDate(vm.ongoingShiftSince!),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontStyle: FontStyle.italic,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ),
+
                   points.isEmpty
                       ? Expanded(
                         child: Center(child: Text(Labels.noPointsDayMsg.tr())),
@@ -289,6 +306,7 @@ class _HomePageState extends State<HomePage> {
                                               ),
                                       point: point,
                                       index: index,
+                                      day: isTutorial ? point.date : vm.date,
                                     ),
                                   ),
                                 ],

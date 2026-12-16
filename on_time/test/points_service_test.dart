@@ -53,6 +53,27 @@ void main() {
     expect(await service.getSessionData('20261104'), isNull);
   });
 
+  test('Turno noturno sem pausas ate 9h fica na mesma sessao', () async {
+    await service.insertPoint(DateTime(2026, 11, 3, 18));
+    await service.insertPoint(DateTime(2026, 11, 4, 3)); // exactly 9h
+
+    expect((await allPoints()).map((p) => p.sessionId), [
+      '20261103',
+      '20261103',
+    ]);
+    expect((await service.getSessionData('20261103'))!.minutesWorked, 540);
+  });
+
+  test('Mais de 9h depois do ultimo ponto e uma sessao nova', () async {
+    await service.insertPoint(DateTime(2026, 11, 3, 18));
+    await service.insertPoint(DateTime(2026, 11, 4, 3, 1));
+
+    expect((await allPoints()).map((p) => p.sessionId), [
+      '20261103',
+      '20261104',
+    ]);
+  });
+
   test('Apagar pontos recalcula e apaga a sessao vazia', () async {
     await service.insertPoint(DateTime(2026, 11, 3, 9));
     await service.insertPoint(DateTime(2026, 11, 3, 13));
@@ -70,13 +91,15 @@ void main() {
     expect(await service.getSessionData('20261103'), isNull);
   });
 
-  // the edit modal only changes the hour -> session only changes around 00h (6 hours rule)
+  // the edit modal only changes the hour -> session only changes around 00h (9 hours rule)
   test(
     'Editar a hora de um ponto apos a meia-noite reavalia a sessao',
     () async {
       await service.insertPoint(DateTime(2026, 11, 3, 22));
       await service.insertPoint(DateTime(2026, 11, 4, 2)); // session of day 3
-      await service.insertPoint(DateTime(2026, 11, 4, 9)); // 7h later -> day 4
+      await service.insertPoint(
+        DateTime(2026, 11, 4, 12),
+      ); // 10h later -> day 4
 
       // 02:00 -> 08:00: 10h after 22:00 -> belongs to day 4
       final out = (await allPoints())[1];
@@ -91,8 +114,8 @@ void main() {
       expect(points.map((p) => p.getIn), [true, true, false]);
       expect((await service.getSessionData('20261103'))!.minutesWorked, 0);
       final day4 = (await service.getSessionData('20261104'))!;
-      expect(day4.minutesWorked, 60);
-      expect(day4.profit, 10);
+      expect(day4.minutesWorked, 240);
+      expect(day4.profit, 40);
 
       // back to 01:00: 3h after 22:00 -> belongs to day 3 again
       await service.updatePoint(points[1], DateTime(2026, 11, 4, 1));

@@ -130,6 +130,22 @@ void main() {
       expect(value, 15); // before: base value (compared with the 18h check-in)
     });
 
+    test('Entrada esquecida ontem: conta a hora da entrada, nao a atual', () {
+      final value = calculator(monday, [
+        after20h,
+      ]).valueInUse(points(monday, [(18, 0)]), DateTime(2026, 11, 3, 14));
+
+      expect(value, 10); // before: 15, as if still working since yesterday
+    });
+
+    test('Entrada da vespera ha menos de 9h: sessao ainda em curso', () {
+      final value = calculator(monday, [
+        after20h,
+      ]).valueInUse(points(monday, [(18, 0)]), DateTime(2026, 11, 3, 1));
+
+      expect(value, 15);
+    });
+
     test('Sessao fechada: valor no fim da sessao', () {
       final value = calculator(monday, [after20h]).valueInUse(
         points(monday, [(18, 0), (19, 0)]),

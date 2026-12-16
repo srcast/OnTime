@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/app_feedback.dart';
 import 'package:on_time/helpers/dates_helper.dart';
 import 'package:on_time/helpers/generic_helper.dart';
+import 'package:on_time/helpers/hour_value_calculator.dart';
 import 'package:on_time/helpers/points_helper.dart';
 import 'package:on_time/services/configs_service.dart';
 import 'package:on_time/services/points_service.dart';
@@ -13,11 +15,14 @@ import 'package:on_time/utils/labels.dart';
 class HomePageVM extends ChangeNotifier {
   final PointsService _pointsService;
   final ConfigsService _configsService;
+  final DateTime Function() _now;
   late DateTime _date; // date selected in screen
+  bool _followsToday =
+      true; // screen is on the current day, not on a chosen one
   Timer? _timer;
   bool _timerVisible = true;
   // current day -> always calculated, the app can stay open after midnight
-  DateTime get _today => DatesHelper.getDatetimeToday();
+  DateTime get _today => DatesHelper.getSessionFromDate(_now());
   int _sessionMinutes = 0;
   double _hourValue = 0;
   double _sessionProfit = 0;
@@ -25,8 +30,13 @@ class HomePageVM extends ChangeNotifier {
       []; // points of the day -> its used to show on screen day's points. It can has points from different sessions
   List<Point> _pointsSession =
       []; // points for the session -> its used to update summary
+  Point? _lastPoint; // last point until now, of any day
 
-  HomePageVM(this._pointsService, this._configsService) {
+  HomePageVM(
+    this._pointsService,
+    this._configsService, {
+    DateTime Function() now = DateTime.now,
+  }) : _now = now {
     initPage();
   }
 
@@ -45,6 +55,18 @@ class HomePageVM extends ChangeNotifier {
 
   List<Point> get points => _pointsUI;
 
+  // today only: check-in of the day before still waiting for its check-out
+  DateTime? get ongoingShiftSince {
+    final last = _lastPoint;
+    if (!_timerVisible || last == null || !last.getIn) return null;
+    if (DateUtils.isSameDay(last.date, _now())) return null;
+    if (_now().difference(last.date) > HourValueCalculator.maxSessionGap) {
+      return null;
+    }
+
+    return last.date;
+  }
+
   //////////
 
   void initPage() {
@@ -57,17 +79,32 @@ class HomePageVM extends ChangeNotifier {
     _timer = null;
 
     if (running) {
+      _followsToday = true;
       _timerVisible = true;
-      _date = DateTime.now();
+      _date = _now();
       notifyListeners();
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        _date = DateTime.now();
-        notifyListeners();
-      });
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     } else {
       _timerVisible = false;
       notifyListeners();
     }
+  }
+
+  void _tick() {
+    final previous = _date;
+    _date = _now();
+    notifyListeners();
+
+    // past 00h -> list and summary of the new day
+    if (!DateUtils.isSameDay(previous, _date)) unawaited(_getSessionPoints());
+  }
+
+  // back to the home tab -> if it was on the current day, stays on it (even past 00h)
+  Future<void> resume() {
+    if (!_followsToday) return verifyDate();
+
+    timerRunning(true);
+    return _getSessionPoints();
   }
 
   // actions -> the view gets the values (modal, dialog) and calls these
@@ -101,8 +138,14 @@ class HomePageVM extends ChangeNotifier {
       AppFeedback.showError('HomePageVM.updatePoint', e, s);
     }
 
-    _date = newDate;
-    await verifyDate();
+    // stays on the same day (the point can be after 00h of its session)
+    await _getSessionPoints();
+
+    // moved to another session -> shows the day of the point
+    if (!_pointsUI.any((p) => p.id == pointToUpdate.id)) {
+      _date = newDate;
+      await verifyDate();
+    }
   }
 
   void changeDate(String dir) {
@@ -141,6 +184,7 @@ class HomePageVM extends ChangeNotifier {
     {
       timerRunning(true);
     } else {
+      _followsToday = false;
       timerRunning(false); // already has notifyListeners
     }
 
@@ -155,6 +199,7 @@ class HomePageVM extends ChangeNotifier {
     try {
       _pointsSession = await _pointsService.getPointsSession(sessionId);
       _pointsUI = await _pointsService.getDayPointsForUI(sessionDate);
+      _lastPoint = await _pointsService.getLastPoint(_now());
 
       await _updateDaySummary(sessionDate, sessionId);
     } catch (e, s) {
@@ -168,6 +213,7 @@ class HomePageVM extends ChangeNotifier {
       // don't keep showing the points of the previous selected day
       _pointsUI = [];
       _pointsSession = [];
+      _lastPoint = null;
       notifyListeners();
     }
   }
@@ -190,7 +236,7 @@ class HomePageVM extends ChangeNotifier {
       var hourValueBaseFromConfigs = await _configsService.getHourValueBase();
       // get value in use
       _hourValue = PointsHelper.getHourValueInUseFromRules(
-        DateTime.now(),
+        _now(),
         sessionDate,
         _pointsSession,
         rules,

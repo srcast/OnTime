@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:on_time/database/database.dart';
 import 'package:on_time/models/hour_value_rule.dart';
 
@@ -15,7 +16,8 @@ class HourValueCalculator {
     required DateTime sessionDate,
     required List<HourValueRule> rules,
     required this.baseValue,
-  }) : _dayRule = _firstById(
+  }) : _sessionDate = sessionDate,
+       _dayRule = _firstById(
          rules.whereType<DayOfWeekRule>().where(
            (r) => r.weekday == sessionDate.weekday,
          ),
@@ -38,7 +40,12 @@ class HourValueCalculator {
                      : b.id.compareTo(a.id),
            );
 
+  // a point of another day joins the session up to this long after its last point
+  // 9h so that night shifts without pauses stay in one session
+  static const maxSessionGap = Duration(hours: 9);
+
   final double baseValue;
+  final DateTime _sessionDate;
   final DayOfWeekRule? _dayRule;
   final List<({int id, DateTime start, double value})> _timeRules;
   final List<AfterHoursWorkedRule> _hoursRules;
@@ -75,10 +82,14 @@ class HourValueCalculator {
     return profit;
   }
 
-  // hour value at the moment: now if the session is open (or has no points), else when it ended
+  // hour value at the moment: now if the session is running (or has no points), else at its last point
   double valueInUse(List<Point> points, DateTime now) {
     final sorted = _sorted(points);
-    final isOpen = sorted.length.isOdd;
+    // open check-in that can't get its check-out anymore (forgotten) -> not running
+    final isOpen =
+        sorted.length.isOdd &&
+        (DateUtils.isSameDay(now, _sessionDate) ||
+            now.difference(sorted.last.date) <= maxSessionGap);
     final at = sorted.isEmpty || isOpen ? now : sorted.last.date;
 
     final intervals = _intervals(sorted, openUntil: isOpen ? now : null);
