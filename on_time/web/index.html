@@ -104,6 +104,8 @@
       document.getElementById("splash-branding")?.remove();
       document.body.style.background = "transparent";
     }
+    // the app is drawn -> removes the splash
+    window.addEventListener("flutter-first-frame", removeSplashFromWeb);
   </script>
 </head>
 <body>
