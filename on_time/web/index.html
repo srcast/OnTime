@@ -106,6 +106,17 @@
     }
     // the app is drawn -> removes the splash
     window.addEventListener("flutter-first-frame", removeSplashFromWeb);
+
+    // offline support (sw.js). After the app is drawn, saves everything it needed to start
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+      window.addEventListener("flutter-first-frame", async () => {
+        const registration = await navigator.serviceWorker.ready;
+        setTimeout(() => {
+          registration.active.postMessage(performance.getEntriesByType("resource").map((r) => r.name));
+        }, 3000);
+      });
+    }
   </script>
 </head>
 <body>
