@@ -108,10 +108,4 @@ class ConfigsService {
       (c) => c.id.equals(1),
     )).write(ConfigurationsCompanion(hasSeenTutorial: Value(hasSeenTutorial)));
   }
-
-  Future<void> updateShowAds(bool showInterstitialAds) async {
-    await (db.update(db.configurations)..where(
-      (c) => c.id.equals(1),
-    )).write(ConfigurationsCompanion(showAds: Value(showInterstitialAds)));
-  }
 }

@@ -82,10 +82,6 @@ class HomePageVM extends ChangeNotifier {
     // shows the day of the point with what is really saved
     _date = date;
     await verifyDate();
-
-    // if (GlobalData.showInterstitialAds && AdsHelper.isInterstitialReady) {
-    //   AdsHelper.showInterstitial();
-    // }
   }
 
   Future<void> deletePoint(Point pointToDelete) async {

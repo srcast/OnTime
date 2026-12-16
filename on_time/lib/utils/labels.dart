@@ -22,7 +22,6 @@ class Labels {
 
   static const configsListHourValue = 'configs_list_hour_value';
   static const configsInfo = 'configs_info';
-  static const configsListNotifications = 'configs_list_notifications';
   static const appVersion = 'app_version';
   static const lastUpdate = 'last_update';
   static const lastUpdateDate = 'last_update_date';
@@ -42,9 +41,6 @@ class Labels {
 
   static const saveErrorMsg = 'save_error_msg';
   static const loadErrorMsg = 'load_error_msg';
-
-  static const adsDisabled = 'ads_disabled';
-  static const bannerAdError = 'banner_ad_error';
 }
 
 class HourValueRuleLabels {

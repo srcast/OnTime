@@ -49,7 +49,6 @@ void main() async {
     hasSeenTutorial: config.hasSeenTutorial,
   );
   GenericHelper.selectedCurrencyCode = config.currencyCode;
-  //GlobalData.showInterstitialAds = config.showAds; // ads
 
   runApp(
     EasyLocalization(
@@ -97,12 +96,6 @@ void main() async {
       ),
     ),
   );
-
-  // ads
-  // if (Platform.isAndroid || Platform.isIOS) {
-  //   await AdsHelper.initialize();
-  //   AdsHelper.loadInterstitialAd();
-  // }
 }
 
 class MyApp extends StatelessWidget {

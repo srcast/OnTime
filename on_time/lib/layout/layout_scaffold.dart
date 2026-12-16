@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:on_time/layout/themes.dart';
 import 'package:on_time/router/routes.dart';
-import 'package:on_time/utils/labels.dart';
 import 'package:on_time/viewmodel/analysis_page_vm.dart';
 import 'package:on_time/viewmodel/home_page_vm.dart';
 import 'package:provider/provider.dart';
@@ -21,65 +20,10 @@ class LayoutScaffold extends StatefulWidget {
 }
 
 class _LayoutScaffoldState extends State<LayoutScaffold> {
-  //int _currentIndex = 0;
-  // BannerAd? _bannerAd; // ads
-  // Timer? _refreshTimer;
-
   late final Map<int, VoidCallback> _onTabReselected = {
     0: () => context.read<HomePageVM>().verifyDate(),
     1: () => context.read<AnalysisPageVM>().getData(),
   };
-
-  @override
-  void initState() {
-    super.initState();
-    //_currentIndex = widget.navigationShell.currentIndex;
-  }
-
-  @override
-  void didChangeDependencies() async {
-    super.didChangeDependencies();
-
-    // only loads banner if its not already loaded
-    // if (_bannerAd == null && (Platform.isAndroid || Platform.isIOS)) {
-    //   await _loadAdaptiveBanner();
-    // }
-  }
-
-  // Future<void> _loadAdaptiveBanner() async {
-  //   _bannerAd?.dispose();
-
-  //   // only get banner in case its not in tutorial mode
-  //   if (TutorialHelper.hasSeenTutorial) {
-  //     var newBanner = await AdsHelper.getBannerAdd(context);
-
-  //     if (mounted) {
-  //       setState(() {
-  //         _bannerAd = newBanner;
-  //       });
-  //     }
-  //   }
-
-  //   _refreshTimer?.cancel();
-  //   _refreshTimer = Timer(const Duration(seconds: 30), () {
-  //     _loadAdaptiveBanner();
-  //   });
-  // }
-
-  @override
-  void dispose() {
-    // _bannerAd?.dispose();
-    // _refreshTimer?.cancel();
-    // _bannerAd?.dispose();
-    super.dispose();
-  }
-
-  void goToHomePage(DateTime selectedDay) {
-    final index = destinations.indexWhere((d) => d.label == Labels.homeTab);
-    context.read<HomePageVM>().refreshDay(selectedDay);
-    //setState(() => _currentIndex = index);
-    widget.navigationShell.goBranch(index);
-  }
 
   void _onDestinationSelected(int index) {
     if (index == widget.navigationShell.currentIndex) {
@@ -95,7 +39,6 @@ class _LayoutScaffoldState extends State<LayoutScaffold> {
         context.read<HomePageVM>().timerRunning(false);
       }
       _onTabReselected[index]?.call();
-      //setState(() => _currentIndex = index);
       widget.navigationShell.goBranch(index);
     }
   }
@@ -153,16 +96,6 @@ class _LayoutScaffoldState extends State<LayoutScaffold> {
               ),
             ),
           ),
-
-          // _bannerAd != null
-          //     ? ClipRRect(
-          //       child: SizedBox(
-          //         width: MediaQuery.of(context).size.width, // largura total
-          //         height: _bannerAd!.size.height.toDouble(),
-          //         child: AdWidget(ad: _bannerAd!),
-          //       ),
-          //     )
-          //     : Text(Labels.bannerAdError.tr()),
         ],
       ),
     );
