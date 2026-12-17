@@ -27,15 +27,25 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade:
         (m, from, to) => transaction(() async {
           // v4: tables and columns in english
+          // only renames what still has the old name: a database can already have the
+          // new ones and an older version number (opened by an older build of the app)
           if (from < 4) {
-            await m.renameTable(points, 'pontos');
-            await m.renameTable(hourValueRules, 'hour_value_politics');
-            await m.renameColumn(
-              hourValueRules,
-              'day_off_week',
-              hourValueRules.dayOfWeek,
-            );
-            await m.renameTable(sessions, 'session');
+            if (await _exists('pontos')) {
+              await m.renameTable(points, 'pontos');
+            }
+            if (await _exists('hour_value_politics')) {
+              await m.renameTable(hourValueRules, 'hour_value_politics');
+            }
+            if (await _exists('day_off_week', table: 'hour_value_rules')) {
+              await m.renameColumn(
+                hourValueRules,
+                'day_off_week',
+                hourValueRules.dayOfWeek,
+              );
+            }
+            if (await _exists('session')) {
+              await m.renameTable(sessions, 'session');
+            }
           }
           // v3: chosen currency
           if (from < 3) {
@@ -47,4 +57,17 @@ class AppDatabase extends _$AppDatabase {
           }
         }),
   );
+
+  // a table, or a column of a table
+  Future<bool> _exists(String name, {String? table}) async {
+    final rows =
+        await customSelect(
+          table == null
+              ? "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"
+              : "SELECT 1 FROM pragma_table_info('$table') WHERE name = ?",
+          variables: [Variable.withString(name)],
+        ).get();
+
+    return rows.isNotEmpty;
+  }
 }

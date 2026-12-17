@@ -81,4 +81,34 @@ void main() {
       );
     },
   );
+
+  // seen in a real database: tables already renamed, user_version back to 3
+  // (an older build of the app opened it)
+  test('Nomes ja novos mas marcada como v3: abre sem perder dados', () async {
+    final dir = await Directory.systemTemp.createTemp('ontime_migration_v3');
+    final file = File('${dir.path}/db.sqlite');
+
+    var db = AppDatabase(executor: NativeDatabase(file));
+    await db
+        .into(db.points)
+        .insert(
+          PointsCompanion.insert(
+            date: DateTime(2026, 11, 2, 9),
+            sessionId: '20261102',
+            getIn: true,
+          ),
+        );
+    await db.customStatement('PRAGMA user_version = 3');
+    await db.close();
+
+    db = AppDatabase(executor: NativeDatabase(file));
+    addTearDown(() async {
+      await db.close();
+      await dir.delete(recursive: true);
+    });
+
+    expect((await db.select(db.points).getSingle()).sessionId, '20261102');
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 4);
+  });
 }
