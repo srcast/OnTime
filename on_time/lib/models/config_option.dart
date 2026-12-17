@@ -26,6 +26,11 @@ final configs = [
     route: Routes.configConfigurationsPage,
   ),
   const ConfigOption(
+    label: Labels.backup,
+    icon: Icons.save_outlined,
+    route: Routes.configBackupPage,
+  ),
+  const ConfigOption(
     label: Labels.configsInfo,
     icon: Icons.info_outline,
     route: Routes.configInfoPage,

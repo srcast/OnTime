@@ -35,7 +35,10 @@ class ConfigConfigurationsPageVM extends ChangeNotifier {
     return GenericHelper.getLocaleFromDBLang(_language);
   }
 
-  void _getConfigs() async {
+  // after a backup import
+  Future<void> reload() => _getConfigs();
+
+  Future<void> _getConfigs() async {
     try {
       var configs = await _configsService.getConfigs();
 
@@ -44,6 +47,7 @@ class ConfigConfigurationsPageVM extends ChangeNotifier {
         _language = GenericHelper.getLanguageOptionFromString(configs.language);
       }
 
+      GenericHelper.selectedCurrencyCode = configs?.currencyCode;
       _isLoaded = true;
       notifyListeners();
     } catch (e, s) {

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/services.dart';
 import 'package:on_time/database/database.dart';
 import 'package:on_time/helpers/app_feedback.dart';
@@ -9,9 +10,11 @@ import 'package:on_time/helpers/generic_helper.dart';
 import 'package:on_time/tutorial/tutorial_flow.dart';
 import 'package:on_time/layout/themes.dart';
 import 'package:on_time/router/app_router.dart';
+import 'package:on_time/services/backup_service.dart';
 import 'package:on_time/services/configs_service.dart';
 import 'package:on_time/services/points_service.dart';
 import 'package:on_time/viewmodel/analysis_page_vm.dart';
+import 'package:on_time/viewmodel/configurations/backup_page_vm.dart';
 import 'package:on_time/viewmodel/configurations/configurations_config_page_vm.dart';
 import 'package:on_time/viewmodel/configurations/define_hour_value_config_page_vm.dart';
 import 'package:on_time/viewmodel/home_page_vm.dart';
@@ -39,6 +42,8 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
+  // the backup opens a second database, on its own temporary file
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase();
   final pointsService = PointsService(db);
   final configsService = ConfigsService(db);
@@ -82,6 +87,9 @@ void main() async {
             create:
                 (context) =>
                     DefineHourValueConfigPageVM(context.read<ConfigsService>()),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => BackupPageVM(BackupService(db)),
           ),
           ChangeNotifierProvider(
             create:

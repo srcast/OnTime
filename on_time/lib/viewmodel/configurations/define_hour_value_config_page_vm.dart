@@ -11,8 +11,12 @@ class DefineHourValueConfigPageVM extends ChangeNotifier {
   double? _originalBaseHourValue = 0;
 
   DefineHourValueConfigPageVM(this._configsService) {
-    loaded = Future.wait([_getHourValuePoliticRules(), _getHourValueBase()]);
+    loaded = reload();
   }
+
+  // also used after a backup import
+  Future<void> reload() =>
+      Future.wait([_getHourValuePoliticRules(), _getHourValueBase()]);
 
   // completes when the initial data is loaded
   late final Future<void> loaded;

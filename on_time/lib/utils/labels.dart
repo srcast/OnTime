@@ -42,6 +42,17 @@ class Labels {
   static const currencySearch = 'currency_search';
   static const currencyNotFound = 'currency_not_found';
 
+  static const backup = 'backup';
+  static const backupExplanation = 'backup_explanation';
+  static const backupExport = 'backup_export';
+  static const backupImport = 'backup_import';
+  static const backupExported = 'backup_exported';
+  static const backupImported = 'backup_imported';
+  static const backupExportError = 'backup_export_error';
+  static const backupInvalidFile = 'backup_invalid_file';
+  static const backupConfirm = 'backup_confirm';
+  static const backupConfirmEmpty = 'backup_confirm_empty';
+
   static const saveErrorMsg = 'save_error_msg';
   static const loadErrorMsg = 'load_error_msg';
 }

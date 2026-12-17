@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:on_time/views/configurations/backup_config_page.dart';
 import 'package:on_time/views/configurations/configurations_config_page.dart';
 import 'package:on_time/views/configurations/define_hour_value_config_page.dart';
 import 'package:on_time/views/configurations/info_config_page.dart';
@@ -54,6 +55,10 @@ class AppRouter {
                     path: Routes.configConfigurationsPage,
                     builder:
                         (context, state) => const ConfigsConfigurationsPage(),
+                  ),
+                  GoRoute(
+                    path: Routes.configBackupPage,
+                    builder: (context, state) => const BackupConfigPage(),
                   ),
                   GoRoute(
                     path: Routes.configInfoPage,
